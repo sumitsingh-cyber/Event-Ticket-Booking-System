@@ -1,3 +1,4 @@
+import { AuthForm } from "./AuthForm";
 import { EventFields } from "./EventFields";
 import { Checkout } from "./Checkout";
 import { Wallet } from "./Wallet";
@@ -113,13 +114,29 @@ function App() {
     else dialog.current?.close();
   }, [panel]);
   useEffect(() => {
-    if (sessionStorage.token)
+    if (sessionStorage.expired) {
+      sessionStorage.removeItem("expired");
+      open("Log in");
+      fail("Your session expired. Please log in again.");
+    } else if (sessionStorage.token)
       api<Session>("me")
         .then(setUser)
         .catch((e) => fail(e.message));
     const timer = setInterval(() => clock(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    if (!user) return;
+    const timer = setTimeout(
+      () => {
+        sessionStorage.removeItem("token");
+        sessionStorage.expired = "1";
+        location.reload();
+      },
+      Math.max(0, Date.parse(user.expiresAt) - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [user]);
   useEffect(() => {
     if (notice) {
       const t = setTimeout(() => message(""), 3500);
@@ -199,6 +216,7 @@ function App() {
         );
         sessionStorage.token = account.token;
         setUser(account);
+        message(panel === "Sign up" ? "Account created" : "Welcome back");
         if (pending.current) {
           open("Book", pending.current);
           pending.current = undefined;
@@ -212,6 +230,7 @@ function App() {
           throw Error("Check your range");
         filter(Object.fromEntries(Object.entries(data).filter(([, v]) => v)));
       } else if (panel === "Account") {
+        await api("auth/logout", "POST");
         sessionStorage.removeItem("token");
         location.reload();
         return;
@@ -313,7 +332,7 @@ function App() {
                 aria-label="Account"
                 onClick={() => open("Account")}
               >
-                {user.email[0].toUpperCase()}
+                {(user.fullName || user.email)[0].toUpperCase()}
               </button>
             ) : (
               <>
@@ -458,90 +477,88 @@ function App() {
         </div>
       )}
       <dialog ref={dialog} onCancel={close} aria-label={panel}>
-        {panel && (
-          <form key={panel} onSubmit={submit}>
-            <div className="flex items-center justify-between">
-              <h2>
-                {panel === "Book"
-                  ? "Get tickets"
-                  : panel === "Account"
-                    ? user?.email
-                    : panel}
-              </h2>
-              <button type="button" aria-label="Close" onClick={close}>
-                <X />
-              </button>
-            </div>
-            {(panel === "Log in" || panel === "Sign up") && (
-              <>
-                <label>
-                  Email
-                  <input name="email" type="email" required />
-                </label>
-                <label>
-                  Password
-                  <input
-                    name="password"
-                    minLength={8}
-                    type="password"
-                    placeholder="At least 8 characters"
-                    required
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    open(panel === "Log in" ? "Sign up" : "Log in")
-                  }
-                >
-                  {panel === "Log in"
-                    ? "New here? Sign up"
-                    : "Already registered? Log in"}
+        {panel === "Log in" || panel === "Sign up" ? (
+          <AuthForm
+            key={panel}
+            register={panel === "Sign up"}
+            submit={submit}
+            busy={busy}
+            error={error}
+            onClose={close}
+            onSwitch={() => open(panel === "Log in" ? "Sign up" : "Log in")}
+          />
+        ) : (
+          panel && (
+            <form key={panel} onSubmit={submit}>
+              <div className="flex items-center justify-between">
+                <h2>
+                  {panel === "Book"
+                    ? "Get tickets"
+                    : panel === "Account"
+                      ? "Your account"
+                      : panel}
+                </h2>
+                <button type="button" aria-label="Close" onClick={close}>
+                  <X />
                 </button>
-              </>
-            )}
-            <Checkout panel={panel} current={current} count={count} qty={qty} />
-            {panel === "Cancel" && (
-              <p>
-                Release {order?.tickets} tickets for {current.name}?
-              </p>
-            )}
-            {panel === "Delete" && <p>Permanently delete {current.name}?</p>}
-            {panel === "Filters" && (
-              <div className="grid grid-cols-2 gap-3">
-                {["from", "to", "minPrice", "maxPrice"].map((k, i) => (
-                  <label key={k}>
-                    {["From", "To", "Min price (₹)", "Max price (₹)"][i]}
-                    <input
-                      type={i < 2 ? "date" : "number"}
-                      min={i < 2 ? undefined : 0}
-                      step={i < 2 ? 1 : 0.01}
-                      name={k}
-                      defaultValue={filters[k]}
-                    />
-                  </label>
-                ))}
               </div>
-            )}
-            <EventFields panel={panel} selected={selected} />
-            {error && <p role="alert">{error}</p>}
-            <button className="primary" disabled={busy}>
-              {
+              {panel === "Account" && user && (
+                <div>
+                  <h3>{user.fullName || user.email}</h3>
+                  <p>{user.email}</p>
+                  <small>
+                    {user.role === "ADMIN" ? "Administrator" : "Customer"}
+                  </small>
+                </div>
+              )}
+              <Checkout
+                panel={panel}
+                current={current}
+                count={count}
+                qty={qty}
+              />
+              {panel === "Cancel" && (
+                <p>
+                  Release {order?.tickets} tickets for {current.name}?
+                </p>
+              )}
+              {panel === "Delete" && <p>Permanently delete {current.name}?</p>}
+              {panel === "Filters" && (
+                <div className="grid grid-cols-2 gap-3">
+                  {["from", "to", "minPrice", "maxPrice"].map((k, i) => (
+                    <label key={k}>
+                      {["From", "To", "Min price (₹)", "Max price (₹)"][i]}
+                      <input
+                        type={i < 2 ? "date" : "number"}
+                        min={i < 2 ? undefined : 0}
+                        step={i < 2 ? 1 : 0.01}
+                        name={k}
+                        defaultValue={filters[k]}
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
+              <EventFields panel={panel} selected={selected} />
+              {error && <p role="alert">{error}</p>}
+              <button className="primary" disabled={busy}>
                 {
-                  "Sign up": "Create account",
-                  "Log in": "Log in",
-                  Book: "Confirm booking",
-                  Cancel: "Cancel booking",
-                  Edit: "Save event",
-                  "New event": "Save event",
-                  Delete: "Delete event",
-                  Filters: "Apply filters",
-                  Account: "Log out",
-                  "Add seats": "Add seats",
-                }[panel]
-              }
-            </button>
-          </form>
+                  {
+                    "Sign up": "Create account",
+                    "Log in": "Log in",
+                    Book: "Confirm booking",
+                    Cancel: "Cancel booking",
+                    Edit: "Save event",
+                    "New event": "Save event",
+                    Delete: "Delete event",
+                    Filters: "Apply filters",
+                    Account: "Log out",
+                    "Add seats": "Add seats",
+                  }[panel]
+                }
+              </button>
+            </form>
+          )
         )}
       </dialog>
     </>

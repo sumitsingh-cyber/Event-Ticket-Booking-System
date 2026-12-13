@@ -18,7 +18,13 @@ export type Booking = {
   unitPrice: string;
   bookedAt: string;
 };
-export type Session = { email: string; role: string; token: string };
+export type Session = {
+  fullName: string | null;
+  expiresAt: string;
+  email: string;
+  role: string;
+  token: string;
+};
 export type Panel =
   | "Log in"
   | "Sign up"
@@ -71,6 +77,7 @@ export async function api<T>(
   if (!r.ok) {
     if (r.status === 401 && sessionStorage.token) {
       sessionStorage.removeItem("token");
+      sessionStorage.expired = "1";
       location.reload();
     }
     throw Error(data.error || "Request failed");

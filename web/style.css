@@ -531,3 +531,99 @@ form .primary {
     aspect-ratio: 1.8;
   }
 }
+.authForm {
+  padding: 0 28px 20px;
+  gap: 15px;
+}
+.authBanner {
+  margin: 0 -28px 5px;
+  padding: 24px 28px;
+  color: white;
+  background:
+    linear-gradient(90deg, #1e0f3cde, #34184c38),
+    url(/0.webp) center/cover;
+  position: relative;
+}
+.authBanner .brand {
+  font-size: 19px;
+  letter-spacing: -0.7px;
+}
+.authBanner .brand svg {
+  color: white;
+  width: 25px;
+  height: 25px;
+}
+.authBanner button {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 9px;
+  background: #130b2480;
+  color: white;
+}
+.authBanner h2 {
+  margin-top: 24px;
+  font-size: 27px;
+  line-height: 1.15;
+}
+.inputIcon {
+  position: relative;
+}
+.inputIcon > svg,
+.inputIcon > button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #797586;
+}
+.inputIcon > svg {
+  left: 13px;
+  width: 17px;
+}
+.inputIcon > button {
+  right: 5px;
+  padding: 9px;
+}
+.inputIcon input {
+  margin-top: 7px;
+  padding: 12px 42px;
+  font-size: 15px;
+}
+.inputIcon input:focus {
+  outline: 2px solid #a996ff;
+  outline-offset: 1px;
+}
+.authForm .hint {
+  font-size: 12px;
+  margin-top: -10px;
+  color: #6a6776;
+  line-height: 1.4;
+}
+.authForm .bad {
+  color: #ae204b;
+}
+.authForm .switch {
+  font-size: 13px;
+  text-align: center;
+}
+.switch button {
+  display: inline;
+  padding: 3px;
+  color: var(--purple);
+  font-weight: 650;
+}
+@media (max-height: 740px) {
+  .authForm {
+    gap: 12px;
+  }
+  .authBanner {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .authBanner h2 {
+    margin-top: 12px;
+  }
+  .inputIcon input {
+    padding-block: 10px;
+  }
+}
