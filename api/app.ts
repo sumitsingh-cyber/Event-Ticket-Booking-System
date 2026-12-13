@@ -45,17 +45,15 @@ for (const action of ["register", "login"]) {
       (!register && !(await bcrypt.compare(password, user.passwordHash)))
     )
       throw new Problem(401, "Incorrect email or password");
-    res
-      .status(register ? 201 : 200)
-      .json({
-        token: jwt.sign({}, key, {
-          subject: user.id,
-          expiresIn: "2h",
-          issuer: "passline",
-        }),
-        email,
-        role: user.role,
-      });
+    res.status(register ? 201 : 200).json({
+      token: jwt.sign({}, key, {
+        subject: user.id,
+        expiresIn: "2h",
+        issuer: "passline",
+      }),
+      email,
+      role: user.role,
+    });
   });
 }
 const authenticate: RequestHandler = async (req, res, next) => {
@@ -80,10 +78,10 @@ const authenticate: RequestHandler = async (req, res, next) => {
   res.locals.user = user;
   next();
 };
-import {events,discover} from "./events"
-app.get("/api/preview",discover)
+import { events, discover } from "./events";
+app.get("/api/preview", discover);
 app.use("/api", authenticate);
-app.use("/api/events",events)
+app.use("/api/events", events);
 app.get("/api/me", (_, res) => {
   res.json(res.locals.user);
 });
@@ -114,4 +112,3 @@ const errors: ErrorRequestHandler = (e, req, res, next) => {
   }
 };
 app.use(errors);
-
