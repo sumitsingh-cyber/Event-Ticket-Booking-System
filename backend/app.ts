@@ -11,6 +11,7 @@ export const app = express();
 import { auth, authenticate } from "./auth.js";
 app.use(helmet(), express.json({ limit: "16kb" }));
 app.use("/api", (_, res, next) => {
+  res.set("Cache-Control", "private, no-store");
   if (process.env.VERCEL && !process.env.DATABASE_URL) {
     res.status(503).json({ error: "Catalog preview only" });
     return;

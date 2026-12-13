@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-function deployment(target: string, database = "",secret = "") {
+function deployment(target: string, database = "", secret = "") {
   return spawnSync(process.execPath, ["scripts/deploy-db.mjs"], {
     encoding: "utf8",
     env: {
@@ -27,10 +27,13 @@ test("production rejects a missing signing secret before database access", () =>
 test("non-production builds skip migrations without database credentials", () => {
   assert.equal(deployment("preview").status, 0);
 });
-test("a valid JWT key does not mask an absent production database",()=>{
- const result=deployment("production","","test-secret-at-least-32-characters-long")
- assert.notEqual(result.status,0)
- assert.match(result.stderr,/DATABASE_URL/)
- assert.doesNotMatch(result.stderr,/JWT_SECRET/)
-})
-
+test("a valid JWT key does not mask an absent production database", () => {
+  const result = deployment(
+    "production",
+    "",
+    "test-secret-at-least-32-characters-long",
+  );
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /DATABASE_URL/);
+  assert.doesNotMatch(result.stderr, /JWT_SECRET/);
+});
