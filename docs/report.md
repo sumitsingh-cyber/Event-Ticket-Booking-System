@@ -18,3 +18,9 @@ The account tests cover name validation, password confirmation, password visibil
 The checkout race submitted eight concurrent requests for two tickets against five seats. Two succeeded and six conflicted. The double-cancel test required exactly one success and one conflict. These are local concurrency checks, not a load benchmark.
 
 Coverage percentage was not measured. This local run excludes Docker, hosted CI, GHCR and the live site. No payment processor or email service is included.
+
+## Hosted checks
+
+The Vercel production deployment of 2f0d2a8 served the landing page with HTTP 200. A Chrome smoke test on the public domain checked ten sample events, carousel navigation, mobile search, hidden login and disabled booking. Without the production database the API returned HTTP 503 with the catalog preview message. Public sign-in and booking were not verified. The local API tests use PostgreSQL.
+
+[GitHub Actions](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions/runs/49115093155) passed for 2f0d2a8, including the Docker build.

@@ -1,5 +1,7 @@
 # Gatherly
 
+[Live landing page](https://gatherly-bengaluru.vercel.app/) · [CI runs](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions)
+
 Discover Bengaluru events, reserve tickets and manage a general-admission inventory. This is a full-stack assessment project. A booking confirms a reservation in PostgreSQL. It does not collect payment.
 
 ![Desktop event discovery](docs/discover.jpg)
@@ -87,7 +89,15 @@ npm audit
 
 The API tests use Node's test runner and Supertest against PostgreSQL. A deliberately rejected insert produces an expected server log while checking rollback. Playwright exercises the production bundle and regenerates screenshots in docs/. The lockfile uses the WebAssembly Rollup distribution for Windows compatibility. Overrides pin patched dependency families used by Prisma configuration.
 
-For Docker Compose, set POSTGRES_PASSWORD to a separate random alphanumeric value in .env alongside the JWT and admin settings. Run `docker compose up --build -d`, wait for migrations, then `docker compose exec app npm run seed`. Open port 4000. Stop with `docker compose down`. The database uses a persistent named volume. The GitHub Actions workflow runs verification on PRs, main and version tags. A successful v-prefixed tag build publishes the tested image to GHCR by commit SHA when package write permissions are available. Hosting is separate.
+For Docker Compose, set POSTGRES_PASSWORD to a separate random alphanumeric value in .env alongside the JWT and admin settings. Run `docker compose up --build -d`, wait for migrations, then `docker compose exec app npm run seed`. Open port 4000. Stop with `docker compose down`. The database uses a persistent named volume. The GitHub Actions workflow runs verification on PRs, main and version tags. A successful v-prefixed tag build publishes the tested image to GHCR by commit SHA when package write permissions are available. The Vercel integration deploys independently of container delivery.
+
+## Vercel deployment
+
+The main branch is linked to the gatherly-events Vercel project. The site builds with Vite. Requests under /api are rewritten to api/index.ts, which exports the same Express application used locally. The hosted landing page supports a clearly labeled sample catalog while PostgreSQL is pending. In that state, sign-in and booking are disabled, and the API responds with HTTP 503. Use the local setup above to exercise the complete application.
+
+For full production service, connect an empty managed PostgreSQL database to Production and set DATABASE_URL. Use DATABASE_URL_UNPOOLED for migrations if the provider supplies it. Set a fresh JWT_SECRET of at least 32 characters. To bootstrap the example catalog and first administrator, set SEED_DEMO=true, ADMIN_EMAIL and ADMIN_PASSWORD in the hosting dashboard. Deploy from main. The production build generates Prisma Client, checks types, builds assets, runs migrations and optionally seeds. Disable SEED_DEMO after the first successful seed so deleted demo events stay deleted. Never use the local database URL or local development passwords on Vercel.
+
+Preview environments without DATABASE_URL use the sample catalog. Keep production secrets scoped to Production. After connecting a database and rebuilding, check that /api/preview returns the catalog and /api/events requires authentication, then test registration, purchase and cancellation.
 
 ## My AI Usage
 

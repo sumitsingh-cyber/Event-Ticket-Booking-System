@@ -1,0 +1,5 @@
+[Gatherly is live on Vercel](https://gatherly-bengaluru.vercel.app/). I pushed the complete code and Git history to [your GitHub repository](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System) and connected its main branch to Vercel.
+
+**The public site is browse-only.** I verified the landing page, carousel, and mobile search. The [local app](http://127.0.0.1:4000/) supports login and booking. All 19 API tests and six Chrome tests passed, and [GitHub Actions passed](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions/runs/49115093155).
+
+**One step remains.** Vercel requires the account owner to [review and accept Neon’s terms](https://vercel.com/[team]/~/integrations/accept-terms/neon?source=cli) before I can provision the free production database. Once you accept, tell me so I can connect it, redeploy, and verify live bookings.
