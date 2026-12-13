@@ -93,7 +93,7 @@ For Docker Compose, set POSTGRES_PASSWORD to a separate random alphanumeric valu
 
 ## Vercel deployment
 
-The main branch is linked to the gatherly-events Vercel project. The site builds with Vite. Requests under /api are rewritten to api/index.ts, which exports the same Express application used locally. The hosted landing page supports a clearly labeled sample catalog while PostgreSQL is pending. In that state, sign-in and booking are disabled, and the API responds with HTTP 503. Use the local setup above to exercise the complete application.
+The main branch is linked to the gatherly-events Vercel project. The site builds with Vite. Requests under /api are rewritten to api/index.ts, which exports the same Express application used locally. The previously deployed landing page shows a sample catalog while PostgreSQL is pending. New production builds require a database URL and a signing key. A failed build leaves the previous deployment in place. In that state, sign-in and booking are disabled, and the API responds with HTTP 503. Use the local setup above to exercise the complete application.
 
 For full production service, connect an empty managed PostgreSQL database to Production and set DATABASE_URL. Use DATABASE_URL_UNPOOLED for migrations if the provider supplies it. Set a fresh JWT_SECRET of at least 32 characters. To bootstrap the example catalog and first administrator, set SEED_DEMO=true, ADMIN_EMAIL and ADMIN_PASSWORD in the hosting dashboard. Deploy from main. The production build generates Prisma Client, checks types, builds assets, runs migrations and optionally seeds. Disable SEED_DEMO after the first successful seed so deleted demo events stay deleted. Never use the local database URL or local development passwords on Vercel.
 

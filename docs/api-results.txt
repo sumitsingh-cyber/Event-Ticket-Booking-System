@@ -13,72 +13,72 @@ TAP version 13
 # Subtest: registration rejects malformed inputs and stores a hash without granting requested privileges
 ok 1 - registration rejects malformed inputs and stores a hash without granting requested privileges
   ---
-  duration_ms: 534.4795
+  duration_ms: 470.3236
   ...
 # Subtest: login denies bad passwords and issues a verifiable session
 ok 2 - login denies bad passwords and issues a verifiable session
   ---
-  duration_ms: 448.0508
+  duration_ms: 336.2267
   ...
 # Subtest: all event paths require identity and writes require an admin
 ok 3 - all event paths require identity and writes require an admin
   ---
-  duration_ms: 247.4736
+  duration_ms: 174.8414
   ...
 # Subtest: reject bad data and duplicate event codes including edits
 ok 4 - reject bad data and duplicate event codes including edits
   ---
-  duration_ms: 112.0377
+  duration_ms: 78.5885
   ...
 # Subtest: upcoming search intersects text, category, venue, time and price
 ok 5 - upcoming search intersects text, category, venue, time and price
   ---
-  duration_ms: 78.9531
+  duration_ms: 66.5748
   ...
 # Subtest: seat additions are positive and additive and edits cannot overwrite stock
 ok 6 - seat additions are positive and additive and edits cannot overwrite stock
   ---
-  duration_ms: 36.3778
+  duration_ms: 36.9402
   ...
 # Subtest: invalid quantities, past and missing events never debit inventory
 ok 7 - invalid quantities, past and missing events never debit inventory
   ---
-  duration_ms: 70.0705
+  duration_ms: 90.6743
   ...
 # Subtest: only two of eight concurrent pairs fit into five seats
 ok 8 - only two of eight concurrent pairs fit into five seats
   ---
-  duration_ms: 185.9443
+  duration_ms: 172.3538
   ...
 # Subtest: history is private, timestamped and retains original price after edits
 ok 9 - history is private, timestamped and retains original price after edits
   ---
-  duration_ms: 35.9833
+  duration_ms: 32.3714
   ...
 # Subtest: even an admin cannot cancel for someone else
 ok 10 - even an admin cannot cancel for someone else
   ---
-  duration_ms: 14.4047
+  duration_ms: 12.8727
   ...
 # Subtest: concurrent cancellation restores seats exactly once
 ok 11 - concurrent cancellation restores seats exactly once
   ---
-  duration_ms: 40.7856
+  duration_ms: 44.9646
   ...
 # Subtest: sold out and past cancellation preserve the confirmed record
 ok 12 - sold out and past cancellation preserve the confirmed record
   ---
-  duration_ms: 44.0145
+  duration_ms: 33.8478
   ...
 # Subtest: an outdated quote cannot silently buy at a higher price
 ok 13 - an outdated quote cannot silently buy at a higher price
   ---
-  duration_ms: 13.3448
+  duration_ms: 11.869
   ...
 # Subtest: capacity limit includes sold tickets so cancellation cannot overflow stock
 ok 14 - capacity limit includes sold tickets so cancellation cannot overflow stock
   ---
-  duration_ms: 21.5306
+  duration_ms: 23.68
   ...
 # PrismaClientUnknownRequestError: 
 # Invalid `tx.booking.create()` invocation in
@@ -88,7 +88,7 @@ ok 14 - capacity limit includes sold tickets so cancellation cannot overflow sto
 #   34 });
 # → 35 return tx.booking.create(
 # Error occurred during query execution:
-# ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \\"Booking\\" violates check constraint \\"test_failure\\"", severity: "ERROR", detail: Some("Failing row contains (36fbab45-9e60-4610-898f-d519824314e2, 21f4759b-7441-4f25-848e-f1b1df67f74b, c945e57c-80e8-4253-b07e-dc21850c39a0, 3, 10.45, 31.35, 2026-12-13 18:53:58.709+05:30, CONFIRMED)."), column: None, hint: None }), transient: false })
+# ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \\"Booking\\" violates check constraint \\"test_failure\\"", severity: "ERROR", detail: Some("Failing row contains (38de612e-4d5f-4d78-b4e9-983257552796, c587943e-7311-4b77-ab6a-04041842662b, b045559a-8ef8-4a8b-b747-f30a8c7d5ba5, 3, 10.45, 31.35, 2026-12-13 19:00:58.15+05:30, CONFIRMED)."), column: None, hint: None }), transient: false })
 #     at ei.handleRequestError (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:237:13)
 #     at ei.handleAndLogRequestError (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)
 #     at ei.request (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)
@@ -100,34 +100,49 @@ ok 14 - capacity limit includes sold tickets so cancellation cannot overflow sto
 # Subtest: a storage rejection rolls back the seat decrement
 ok 15 - a storage rejection rolls back the seat decrement
   ---
-  duration_ms: 24.6033
+  duration_ms: 25.5619
   ...
 # Subtest: registration requires a name and matching confirmation
 ok 16 - registration requires a name and matching confirmation
   ---
-  duration_ms: 18.3964
+  duration_ms: 14.9696
   ...
 # Subtest: JWT identifies the profile and rejects expiration and replay after logout
 ok 17 - JWT identifies the profile and rejects expiration and replay after logout
   ---
-  duration_ms: 222.0673
+  duration_ms: 219.0309
   ...
 # Subtest: the Vercel entry point serves the same catalog and protected endpoints
 ok 18 - the Vercel entry point serves the same catalog and protected endpoints
   ---
-  duration_ms: 22.7659
+  duration_ms: 19.3335
   ...
 # Subtest: catalog-only preview supports searches without accepting credentials
 ok 19 - catalog-only preview supports searches without accepting credentials
   ---
-  duration_ms: 18.9802
+  duration_ms: 14.3935
   ...
-1..19
-# tests 19
+# Subtest: production cannot silently publish a sample-only catalog
+ok 20 - production cannot silently publish a sample-only catalog
+  ---
+  duration_ms: 125.4576
+  ...
+# Subtest: production rejects a missing signing secret before database access
+ok 21 - production rejects a missing signing secret before database access
+  ---
+  duration_ms: 120.6062
+  ...
+# Subtest: non-production builds skip migrations without database credentials
+ok 22 - non-production builds skip migrations without database credentials
+  ---
+  duration_ms: 87.0466
+  ...
+1..22
+# tests 22
 # suites 0
-# pass 19
+# pass 22
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3074.7615
+# duration_ms 3058.3952

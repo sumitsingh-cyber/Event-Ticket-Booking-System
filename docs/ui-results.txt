@@ -5,11 +5,11 @@
 
 Running 6 tests using 1 worker
 
-  ok 1 tests\ui.spec.ts:27:1 › discover, filter, book a pair and cancel after refresh (3.1s)
-  ok 2 tests\ui.spec.ts:48:1 › admin creates, replenishes, edits and deletes (2.7s)
-  ok 3 tests\ui.spec.ts:79:1 › visitor discovery fits mobile, search and sold out state work (881ms)
-  ok 4 tests\ui.spec.ts:93:1 › loaded featured artwork and visitor catalog (842ms)
+  ok 1 tests\ui.spec.ts:27:1 › discover, filter, book a pair and cancel after refresh (3.3s)
+  ok 2 tests\ui.spec.ts:48:1 › admin creates, replenishes, edits and deletes (3.0s)
+  ok 3 tests\ui.spec.ts:79:1 › visitor discovery fits mobile, search and sold out state work (995ms)
+  ok 4 tests\ui.spec.ts:93:1 › loaded featured artwork and visitor catalog (940ms)
   ok 5 tests\ui.spec.ts:104:1 › Gatherly sign-up guides confirmation, restores identity and signs out (3.6s)
-  ok 6 tests\ui.spec.ts:145:1 › landing page links to real inventory and fits mobile (1.1s)
+  ok 6 tests\ui.spec.ts:145:1 › landing page links to real inventory and fits mobile (1.4s)
 
-  6 passed (18.4s)
+  6 passed (19.9s)
