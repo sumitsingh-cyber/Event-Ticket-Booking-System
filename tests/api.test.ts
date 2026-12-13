@@ -373,3 +373,17 @@ test("a failed session insert cannot leave a half-registered email", async () =>
     await db.$executeRaw`ALTER TABLE "Session" DROP CONSTRAINT reject_new_session`;
   }
 });
+test('running the production seed again preserves intentional event removals',async()=>{
+ if(!new URL(process.env.DATABASE_URL!).pathname.endsWith('_test'))throw Error('Test database only')
+ const {execFileSync}=await import('node:child_process')
+ const seed=()=>execFileSync(process.execPath,['--import','tsx','prisma/seed.ts'],{env:{...process.env,VERCEL_ENV:'production',ADMIN_EMAIL:'bootstrap@example.org',ADMIN_PASSWORD:'test-only-seed-password'}})
+ await db.booking.deleteMany()
+ await db.event.deleteMany()
+ await db.user.deleteMany()
+ seed()
+ assert.equal(await db.event.count(),10)
+ await db.event.delete({where:{code:'PL-1'}})
+ seed()
+ assert.equal(await db.event.count(),9)
+})
+
