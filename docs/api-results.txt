@@ -13,111 +13,116 @@ TAP version 13
 # Subtest: registration rejects malformed inputs and stores a hash without granting requested privileges
 ok 1 - registration rejects malformed inputs and stores a hash without granting requested privileges
   ---
-  duration_ms: 392.695
+  duration_ms: 672.0742
   ...
 # Subtest: login denies bad passwords and issues a verifiable session
 ok 2 - login denies bad passwords and issues a verifiable session
   ---
-  duration_ms: 292.8262
+  duration_ms: 334.4178
   ...
 # Subtest: all event paths require identity and writes require an admin
 ok 3 - all event paths require identity and writes require an admin
   ---
-  duration_ms: 158.0055
+  duration_ms: 209.3089
   ...
 # Subtest: reject bad data and duplicate event codes including edits
 ok 4 - reject bad data and duplicate event codes including edits
   ---
-  duration_ms: 65.3284
+  duration_ms: 101.6689
   ...
 # Subtest: upcoming search intersects text, category, venue, time and price
 ok 5 - upcoming search intersects text, category, venue, time and price
   ---
-  duration_ms: 53.031
+  duration_ms: 68.0178
   ...
 # Subtest: seat additions are positive and additive and edits cannot overwrite stock
 ok 6 - seat additions are positive and additive and edits cannot overwrite stock
   ---
-  duration_ms: 28.5818
+  duration_ms: 32.5738
   ...
 # Subtest: invalid quantities, past and missing events never debit inventory
 ok 7 - invalid quantities, past and missing events never debit inventory
   ---
-  duration_ms: 52.4361
+  duration_ms: 69.488
   ...
 # Subtest: only two of eight concurrent pairs fit into five seats
 ok 8 - only two of eight concurrent pairs fit into five seats
   ---
-  duration_ms: 149.7225
+  duration_ms: 213.6193
   ...
 # Subtest: history is private, timestamped and retains original price after edits
 ok 9 - history is private, timestamped and retains original price after edits
   ---
-  duration_ms: 29.4672
+  duration_ms: 76.3746
   ...
 # Subtest: even an admin cannot cancel for someone else
 ok 10 - even an admin cannot cancel for someone else
   ---
-  duration_ms: 8.622
+  duration_ms: 22.1098
   ...
 # Subtest: concurrent cancellation restores seats exactly once
 ok 11 - concurrent cancellation restores seats exactly once
   ---
-  duration_ms: 26.608
+  duration_ms: 50.3902
   ...
 # Subtest: sold out and past cancellation preserve the confirmed record
 ok 12 - sold out and past cancellation preserve the confirmed record
   ---
-  duration_ms: 23.4557
+  duration_ms: 40.4027
   ...
 # Subtest: an outdated quote cannot silently buy at a higher price
 ok 13 - an outdated quote cannot silently buy at a higher price
   ---
-  duration_ms: 8.7638
+  duration_ms: 14.7817
   ...
 # Subtest: capacity limit includes sold tickets so cancellation cannot overflow stock
 ok 14 - capacity limit includes sold tickets so cancellation cannot overflow stock
   ---
-  duration_ms: 15.1858
+  duration_ms: 24.6559
   ...
 # PrismaClientUnknownRequestError: 
 # Invalid `tx.booking.create()` invocation in
-# <checkout>\\api\\bookings.ts:35:23
+# <checkout>\\backend\\bookings.ts:35:23
 #   32   where: { id: eventId },
 #   33   data: { seats: { decrement: tickets } },
 #   34 });
 # → 35 return tx.booking.create(
 # Error occurred during query execution:
-# ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \\"Booking\\" violates check constraint \\"test_failure\\"", severity: "ERROR", detail: Some("Failing row contains (a5a4dae5-924e-433c-a087-547202ba3b8a, 6e152599-dff1-474c-a6e0-a479ccb3ad33, a0b3212b-767d-40a8-9fab-9701a1e9527b, 3, 10.45, 31.35, 2026-12-13 18:12:24.747+05:30, CONFIRMED)."), column: None, hint: None }), transient: false })
+# ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \\"Booking\\" violates check constraint \\"test_failure\\"", severity: "ERROR", detail: Some("Failing row contains (a2fcaf2c-1eaa-4080-803e-348a2d21e9d2, 0728222d-a246-4ae8-9135-d9fb24de1af1, 9d389a88-af3d-419e-b99b-922813487047, 3, 10.45, 31.35, 2026-12-13 18:49:17.216+05:30, CONFIRMED)."), column: None, hint: None }), transient: false })
 #     at ei.handleRequestError (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:237:13)
 #     at ei.handleAndLogRequestError (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)
 #     at ei.request (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)
 #     at async a (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:833:24)
 #     at async Proxy._transactionWithCallback (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:722:18)
-#     at async <anonymous> (<checkout>\\api\\bookings.ts:25:18) {
+#     at async <anonymous> (<checkout>\\backend\\bookings.ts:25:18) {
 #   clientVersion: '6.19.3'
 # }
 # Subtest: a storage rejection rolls back the seat decrement
 ok 15 - a storage rejection rolls back the seat decrement
   ---
-  duration_ms: 16.5772
+  duration_ms: 24.8467
   ...
 # Subtest: registration requires a name and matching confirmation
 ok 16 - registration requires a name and matching confirmation
   ---
-  duration_ms: 9.825
+  duration_ms: 15.0329
   ...
 # Subtest: JWT identifies the profile and rejects expiration and replay after logout
 ok 17 - JWT identifies the profile and rejects expiration and replay after logout
   ---
-  duration_ms: 149.5977
+  duration_ms: 374.4308
   ...
-1..17
-# tests 17
+# Subtest: the Vercel entry point serves the same catalog and protected endpoints
+ok 18 - the Vercel entry point serves the same catalog and protected endpoints
+  ---
+  duration_ms: 78.1513
+  ...
+1..18
+# tests 18
 # suites 0
-# pass 17
+# pass 18
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2157.7816
+# duration_ms 3404.9344

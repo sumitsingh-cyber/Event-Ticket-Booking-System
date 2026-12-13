@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { db, Problem, lockUpcoming } from "./core";
+import { db, Problem, lockUpcoming } from "./core.js";
 export const bookings = Router();
 bookings.get("/bookings/me", async (_, res) => {
   res.json(

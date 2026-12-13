@@ -1,4 +1,4 @@
-import { db, Problem } from "./core";
+import { db, Problem } from "./core.js";
 export { db };
 import "dotenv/config";
 import express, { type ErrorRequestHandler } from "express";
@@ -8,12 +8,12 @@ import { z } from "zod";
 import helmet from "helmet";
 
 export const app = express();
-import { auth, authenticate } from "./auth";
+import { auth, authenticate } from "./auth.js";
 app.use(helmet(), express.json({ limit: "16kb" }));
 app.use("/api/auth", auth);
-import { events, discover } from "./events";
+import { events, discover } from "./events.js";
 app.get("/api/preview", discover);
-import { bookings } from "./bookings";
+import { bookings } from "./bookings.js";
 app.use("/api", authenticate, bookings);
 app.use("/api/events", events);
 app.get("/api/me", (_, res) => {

@@ -9,4 +9,4 @@ RUN npm run build
 ENV HOST=0.0.0.0 PORT=4000 NODE_ENV=production
 EXPOSE 4000
 USER node
-CMD ["sh","-c","npx prisma migrate deploy && exec node --import tsx api/server.ts"]
+CMD ["sh","-c","npx prisma migrate deploy && exec node --import tsx backend/server.ts"]

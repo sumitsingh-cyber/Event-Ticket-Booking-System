@@ -1,6 +1,6 @@
 import { type RequestHandler } from "express";
 import { z } from "zod";
-import { db, Problem } from "./core";
+import { db, Problem } from "./core.js";
 const text = z.string().trim().min(1).max(120);
 const date = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
 const price = z.number().min(0).max(9999999999).multipleOf(0.01);

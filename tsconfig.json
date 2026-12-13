@@ -9,5 +9,5 @@
     "noEmit": true,
     "esModuleInterop": true
   },
-  "include": ["api", "tests", "web", "prisma", "*.ts"]
+  "include": ["api", "backend", "tests", "web", "prisma", "*.ts"]
 }

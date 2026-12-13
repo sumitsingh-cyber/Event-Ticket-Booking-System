@@ -8,3 +8,7 @@ playwright-report/
 *.bundle
 .local*
 
+
+.vercel
+.env*
+!.env.example

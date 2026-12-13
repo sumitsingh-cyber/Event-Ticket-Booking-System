@@ -1,0 +1,8 @@
+.env*
+.pg*
+.local*
+*.bundle
+test-results/
+playwright-report/
+prompts/
+docs/

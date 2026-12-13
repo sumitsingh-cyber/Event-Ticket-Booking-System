@@ -1,7 +1,7 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
-import { db, Problem, lockEvent } from "./core";
-import { discover, fields } from "./catalog";
+import { db, Problem, lockEvent } from "./core.js";
+import { discover, fields } from "./catalog.js";
 export { discover };
 const admin: RequestHandler = (_, res, next) => {
   if (res.locals.user.role !== "ADMIN")

@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { db, Problem } from "./core";
+import { db, Problem } from "./core.js";
 import { rateLimit } from "express-rate-limit";
 import "dotenv/config";
 const key = z.string().min(32).parse(process.env.JWT_SECRET);

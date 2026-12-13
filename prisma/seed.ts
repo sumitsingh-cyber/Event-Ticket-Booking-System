@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { db } from "../api/core";
+import { db } from "../backend/core.js";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 const email = z.email().parse(process.env.ADMIN_EMAIL).toLowerCase();
