@@ -92,4 +92,3 @@ This submission was developed with substantial OpenAI Codex assistance. The requ
 The strongest benefit was quick feedback across the API, database and UI. The first implementation exposed a PostgreSQL deletion error, accepted an old checkout quote and counted only unsold seats when enforcing the inventory limit. Explicit regression tests made these issues visible. A browser test also needed a more precise locator because a button and title shared a label. These examples show why generated code and tests both need review. The tests cover selected scenarios, not every possible interleaving or deployment environment.
 
 The prompts/ directory holds the conversation records and supplied attachment with personal data redacted. See the test report for the actual verification scope. Review the conversation, code and trade-offs before submitting or discussing this project.
-

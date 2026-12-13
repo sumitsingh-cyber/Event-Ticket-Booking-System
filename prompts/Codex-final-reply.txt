@@ -1,0 +1,7 @@
+**Passline is running at [127.0.0.1:4000](http://127.0.0.1:4000).** The local demo includes ten events. Register a customer or use the admin credentials in the private [local .env](<[local path]/Passline/.env>).
+
+[Verified Git bundle](<[local path]/Manish-Kumar.bundle>) · [README](<[local path]/Passline/README.md>) · [Test report](<[local path]/Passline/docs/report.md>) · [Screenshots](<[local path]/Passline/docs/discover.jpg>)
+
+A clean install passed the production build, **15 PostgreSQL API tests and 4 Chrome tests**. npm audit reported zero vulnerabilities. Coverage was not measured. Docker and GitHub Actions remain unverified.
+
+I used the bundle submission option. I didn’t publish, deploy, or submit the project. Git had no personal author configured, so all commits use `Passline Contributor` with Codex co-authorship. The [conversation files](<[local path]/Passline/prompts>) include the chat messages, redacted attachment, image prompts and a separate copy of this reply.

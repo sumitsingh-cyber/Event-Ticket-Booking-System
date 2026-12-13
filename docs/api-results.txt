@@ -80,7 +80,7 @@ ok 14 - capacity limit includes sold tickets so cancellation cannot overflow sto
   ---
   duration_ms: 14.6012
   ...
-# PrismaClientUnknownRequestError: 
+# PrismaClientUnknownRequestError:
 # Invalid `tx.booking.create()` invocation in
 # <checkout>\\api\\bookings.ts:35:23
 #   32   where: { id: eventId },
@@ -111,4 +111,3 @@ ok 15 - a storage rejection rolls back the seat decrement
 # skipped 0
 # todo 0
 # duration_ms 2047.6971
-
