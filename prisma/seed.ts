@@ -6,21 +6,18 @@ import { z } from "zod";
 const email = z.email().parse(process.env.ADMIN_EMAIL).toLowerCase();
 const password = z.string().min(12).parse(process.env.ADMIN_PASSWORD);
 if (Buffer.byteLength(password) > 72) throw Error("Password exceeds 72 bytes");
-const account = await db.user.upsert({
-  where: { email },
-  update: {},
-  create: {
-    email,
-    passwordHash: await bcrypt.hash(password, 11),
-    role: "ADMIN",
-  },
-});
-if (account.role !== "ADMIN") throw Error("Choose an unused admin email");
 
-for (const data of sampleEvents())
-  await db.event.upsert({
-    where: { code: data.code },
-    update: {},
-    create: data,
-  });
+const passwordHash = await bcrypt.hash(password, 11);
+await db.$transaction(
+  async (tx) => {
+    const existing = await tx.user.findUnique({ where: { email } });
+    if (existing && existing.role !== "ADMIN")
+      throw Error("Choose an unused admin email");
+    if (process.env.VERCEL_ENV === "production" && existing) return;
+    if (!existing)
+      await tx.user.create({ data: { email, passwordHash, role: "ADMIN" } });
+    await tx.event.createMany({ data: sampleEvents(), skipDuplicates: true });
+  },
+  { timeout: 15000 },
+);
 await db.$disconnect();
