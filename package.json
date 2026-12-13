@@ -39,13 +39,18 @@
     "postcss": "^8.5.35",
     "prettier": "^3.10.2",
     "prisma": "^6.19.3",
-    "sharp": "^0.33.5",
     "supertest": "^7.3.2",
     "tailwindcss": "^3.4.19",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "vite": "^6.4.6"
+    "vite": "^6.4.6",
+    "rollup": "npm:@rollup/wasm-node@4.60.0"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.60.0",
+    "deepmerge-ts": "8",
+    "effect": "^3.22.1"
+  }
 }
