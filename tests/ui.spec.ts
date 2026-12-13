@@ -10,7 +10,11 @@ async function login(page: Page, register = false) {
     .fill(
       register ? "buyer" + Date.now() + "@example.org" : "operator@example.org",
     );
-  await modal.getByLabel("Password").fill("browser-admin-only");
+  if(register){
+ await modal.getByLabel("Full name").fill("Anaya Singh")
+ await modal.getByLabel("Confirm password",{exact:true}).fill("browser-admin-only")
+ }
+ await modal.getByLabel("Password",{exact:true}).fill("browser-admin-only");
   await modal
     .getByRole("button", { name: register ? "Create account" : "Log in" })
     .click();
@@ -92,3 +96,34 @@ test("loaded featured artwork and visitor catalog", async ({ page }) => {
   });
   await page.screenshot({ path: "docs/discover.jpg", quality: 92 });
 });
+
+test("Gatherly sign-up guides confirmation, restores identity and signs out",async({page})=>{
+ await page.goto('/')
+ await expect(page).toHaveTitle(/Gatherly/)
+ await page.getByText("Sign up",{exact:true}).click()
+ const modal=page.getByRole("dialog")
+ await expect(modal.getByLabel("Full name")).toBeVisible()
+ await page.screenshot({path:"docs/signup.jpg",quality:90})
+ await modal.getByLabel("Full name").fill("Mira Rao")
+ await modal.getByLabel("Email").fill("mira@example.org")
+ await modal.getByLabel("Password",{exact:true}).fill("test-password-42")
+ await modal.getByRole("button",{name:"Show password",exact:true}).click()
+ await expect(modal.getByLabel("Password",{exact:true})).toHaveAttribute("type","text")
+ await modal.getByLabel("Confirm password",{exact:true}).fill("wrong")
+ await expect(modal.getByText("Passwords do not match")).toBeVisible()
+ await expect(modal.getByRole("button",{name:"Create account"})).toBeDisabled()
+ await modal.getByLabel("Confirm password",{exact:true}).fill("test-password-42")
+ await modal.getByRole("button",{name:"Create account"}).click()
+ const account=page.getByRole("button",{name:"Account",exact:true})
+ await expect(account).toBeVisible()
+ await page.reload()
+ await account.click()
+ await expect(modal).toContainText("Mira Rao")
+ await modal.getByText("Log out").click()
+ await page.getByText("Log in",{exact:true}).click()
+ await expect(modal.getByLabel("Confirm password")).toHaveCount(0)
+ await modal.getByLabel("Email").fill("mira@example.org")
+ await modal.getByLabel("Password",{exact:true}).fill("test-password-42")
+ await modal.getByRole("button",{name:"Log in",exact:true}).click()
+ await expect(account).toBeVisible()
+})
