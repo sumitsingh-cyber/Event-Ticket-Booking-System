@@ -10,6 +10,13 @@ import helmet from "helmet";
 export const app = express();
 import { auth, authenticate } from "./auth.js";
 app.use(helmet(), express.json({ limit: "16kb" }));
+app.use("/api", (_, res, next) => {
+  if (process.env.VERCEL && !process.env.DATABASE_URL) {
+    res.status(503).json({ error: "Catalog preview only" });
+    return;
+  }
+  next();
+});
 app.use("/api/auth", auth);
 import { events, discover } from "./events.js";
 app.get("/api/preview", discover);

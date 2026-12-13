@@ -1,3 +1,5 @@
+import { previewCatalog } from "./preview";
+const catalogOnly = import.meta.env.CATALOG_ONLY;
 import { Landing } from "./Landing";
 import { AuthForm } from "./AuthForm";
 import { EventFields } from "./EventFields";
@@ -102,6 +104,10 @@ function App() {
     setPanel(p);
   }
   function book(e: Show) {
+    if (catalogOnly) {
+      message("Booking unavailable in preview");
+      return;
+    }
     if (!user) pending.current = e;
     open(user ? "Book" : "Log in", e);
   }
@@ -115,6 +121,7 @@ function App() {
     else dialog.current?.close();
   }, [panel]);
   useEffect(() => {
+    if (catalogOnly) return;
     if (sessionStorage.expired) {
       sessionStorage.removeItem("expired");
       open("Log in");
@@ -169,7 +176,9 @@ function App() {
               page === 3
                 ? "events/manage"
                 : (user ? "events/search" : "preview") + "?" + params;
-            const data = await api<Show[]>(path);
+            const data = catalogOnly
+              ? previewCatalog(params)
+              : await api<Show[]>(path);
             if (live) {
               setList(data);
               if (!active && page === 0) setCatalog(data);
@@ -303,7 +312,8 @@ function App() {
           </button>
           <nav>
             {pages.map((name, i) =>
-              i !== 3 || user?.role === "ADMIN" ? (
+              (!catalogOnly || i !== 1) &&
+              (i !== 3 || user?.role === "ADMIN") ? (
                 <button
                   key={name}
                   className={i === page ? "active" : ""}
@@ -327,7 +337,9 @@ function App() {
                 />
               </label>
             )}
-            {user ? (
+            {catalogOnly ? (
+              <small>Preview</small>
+            ) : user ? (
               <button
                 className="avatar"
                 aria-label="Account"
@@ -347,6 +359,11 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        {catalogOnly && (
+          <p className="mb-4 text-center">
+            Sample events · Sign-in and booking are unavailable in this preview.
+          </p>
+        )}
         {page === 0 && !active && !user && (
           <Landing featured={featured} slide={slide} turn={turn} book={book} />
         )}
@@ -462,10 +479,10 @@ function App() {
                       <b>{money(e.price)}</b>
                       <button
                         className="book"
-                        disabled={!!closed(e)}
+                        disabled={catalogOnly || !!closed(e)}
                         onClick={() => book(e)}
                       >
-                        {closed(e) || "Book"}
+                        {closed(e) || (catalogOnly ? "Preview" : "Book")}
                       </button>
                     </div>
                   </article>

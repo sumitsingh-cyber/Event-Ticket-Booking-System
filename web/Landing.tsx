@@ -43,13 +43,11 @@ export function Landing({
         <button
           className="primary"
           onClick={() =>
-            document
-              .getElementById("discover")
-              ?.scrollIntoView({
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "instant"
-                  : "smooth",
-              })
+            document.getElementById("discover")?.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "instant"
+                : "smooth",
+            })
           }
         >
           Explore events <ArrowDown />
@@ -75,7 +73,7 @@ export function Landing({
             )}
             <button
               aria-label={"View " + event.name}
-              disabled={!!closed(event)}
+              disabled={import.meta.env.CATALOG_ONLY || !!closed(event)}
               className="spotlight"
               onClick={() => book(event)}
             >
