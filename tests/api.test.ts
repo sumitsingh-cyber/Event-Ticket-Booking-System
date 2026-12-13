@@ -311,3 +311,10 @@ test("JWT identifies the profile and rejects expiration and replay after logout"
   await http.get("/api/me").set(auth(signed)).expect(401);
   await http.get("/api/me").set(auth(token)).expect(200);
 });
+test("the Vercel entry point serves the same catalog and protected endpoints",async()=>{
+ const {default:handler}=await import('../api/index.js')
+ const server=request(handler)
+ await server.get('/api/preview').expect(200)
+ await server.get('/api/events').expect(401)
+ await server.get('/api/me').set(auth(token)).expect(200)
+})
