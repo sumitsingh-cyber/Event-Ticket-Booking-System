@@ -80,7 +80,8 @@ const authenticate: RequestHandler = async (req, res, next) => {
 };
 import { events, discover } from "./events";
 app.get("/api/preview", discover);
-app.use("/api", authenticate);
+import {bookings} from "./bookings"
+app.use("/api", authenticate,bookings);
 app.use("/api/events", events);
 app.get("/api/me", (_, res) => {
   res.json(res.locals.user);
@@ -112,3 +113,4 @@ const errors: ErrorRequestHandler = (e, req, res, next) => {
   }
 };
 app.use(errors);
+

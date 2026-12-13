@@ -29,7 +29,12 @@ events.put("/:id", admin, async (req, res) => {
   );
 });
 events.delete("/:id", admin, async (req, res) => {
-  await db.event.delete({ where: { id: String(req.params.id) } });
+  const id=String(req.params.id)
+ await db.$transaction(async tx=>{
+ await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${id} FOR UPDATE`
+ if(await tx.booking.findFirst({where:{eventId:id}}))throw new Problem(409,"Events with booking history cannot be deleted")
+ await tx.event.delete({where:{id}})
+ })
   res.sendStatus(204);
 });
 events.post("/:id/add-seats", admin, async (req, res) => {
@@ -43,3 +48,4 @@ events.post("/:id/add-seats", admin, async (req, res) => {
     }),
   );
 });
+

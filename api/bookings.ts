@@ -1,0 +1,35 @@
+import {Router} from 'express'
+import {z} from 'zod'
+import {db,Problem} from './core'
+export const bookings=Router()
+bookings.get('/bookings/me',async(_,res)=>{
+ res.json(await db.booking.findMany({where:{userId:res.locals.user.id},include:{event:true},orderBy:{bookedAt:'desc'}}))
+})
+bookings.post('/events/:id/book',async(req,res)=>{
+ const {tickets}=z.object({tickets:z.int().min(1).max(2147483647)}).parse(req.body)
+ const eventId=req.params.id
+ const result=await db.$transaction(async tx=>{
+ await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${eventId} FOR UPDATE`
+ const event=await tx.event.findUniqueOrThrow({where:{id:eventId}})
+ if(event.startsAt.getTime()<=Date.now())throw new Problem(409,'Event already started')
+ if(tickets>event.seats)throw new Problem(409,'Insufficient seats available')
+ await tx.event.update({where:{id:eventId},data:{seats:{decrement:tickets}}})
+ return tx.booking.create({data:{userId:res.locals.user.id,eventId,tickets,unitPrice:event.price,total:event.price.mul(tickets)}})
+ })
+ res.status(201).json(result)
+})
+bookings.post('/bookings/:id/cancel',async(req,res)=>{
+ const id=req.params.id
+ res.json(await db.$transaction(async tx=>{
+ const b=await tx.booking.findUniqueOrThrow({where:{id}})
+ if(b.userId!==res.locals.user.id)throw new Problem(403,'Only the buyer may cancel')
+ const eventId=b.eventId
+ await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${eventId} FOR UPDATE`
+ const event=await tx.event.findUniqueOrThrow({where:{id:eventId}})
+ if(event.startsAt.getTime()<=Date.now())throw new Problem(409,'Event already started')
+ const change=await tx.booking.updateMany({where:{id,status:'CONFIRMED'},data:{status:'CANCELLED'}})
+ if(!change.count)throw new Problem(409,'Already cancelled')
+ await tx.event.update({where:{id:eventId},data:{seats:{increment:b.tickets}}})
+ return tx.booking.findUniqueOrThrow({where:{id}})
+ }))
+})
