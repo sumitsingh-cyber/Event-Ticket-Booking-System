@@ -340,3 +340,22 @@ test("catalog-only preview supports searches without accepting credentials", asy
     process.env.DATABASE_URL = old;
   }
 });
+test("email login binds the JWT to Gatherly and keeps responses out of caches",async()=>{
+ const login=await http.post("/api/auth/login").send({email:" BUYER@EXAMPLE.ORG ",password:credentials.password}).expect(200)
+ assert.match(login.headers["cache-control"]||"",/no-store/)
+ const claims=jwt.verify(login.body.token,process.env.JWT_SECRET!,{issuer:"gatherly",audience:"gatherly-api"}) as jwt.JwtPayload
+ assert.equal(claims.exp!-claims.iat!,7200)
+ const me=await http.get("/api/me").set(auth(login.body.token)).expect(200)
+ assert.match(me.headers["cache-control"]||"",/no-store/)
+ assert.equal(me.body.email,credentials.email)
+ const wrong=jwt.sign({...claims,aud:"another-service"},process.env.JWT_SECRET!)
+ await http.get("/api/me").set(auth(wrong)).expect(401)
+})
+test("a failed session insert cannot leave a half-registered email",async()=>{
+ const email="rollback@example.org"
+ await db.$executeRaw`ALTER TABLE "Session" ADD CONSTRAINT reject_new_session CHECK (false) NOT VALID`
+ try{
+ await http.post("/api/auth/register").send({...credentials,email}).expect(500)
+ assert.equal(await db.user.count({where:{email}}),0)
+ }finally{await db.$executeRaw`ALTER TABLE "Session" DROP CONSTRAINT reject_new_session`}
+})
