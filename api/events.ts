@@ -42,10 +42,21 @@ events.post("/:id/add-seats", admin, async (req, res) => {
   const { seats } = z
     .object({ seats: z.int().positive().max(1000000000) })
     .parse(req.body);
+
+  const id = String(req.params.id);
   res.json(
-    await db.event.update({
-      where: { id: String(req.params.id), seats: { lte: 1000000000 - seats } },
-      data: { seats: { increment: seats } },
+    await db.$transaction(async (tx) => {
+      const event = await lockEvent(tx, id);
+      const sold = await tx.booking.aggregate({
+        where: { eventId: id, status: "CONFIRMED" },
+        _sum: { tickets: true },
+      });
+      if (event.seats + (sold._sum.tickets ?? 0) + seats > 1000000000)
+        throw new Problem(409, "Event capacity exceeded");
+      return tx.event.update({
+        where: { id },
+        data: { seats: { increment: seats } },
+      });
     }),
   );
 });

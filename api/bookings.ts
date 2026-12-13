@@ -12,12 +12,20 @@ bookings.get("/bookings/me", async (_, res) => {
   );
 });
 bookings.post("/events/:id/book", async (req, res) => {
-  const { tickets } = z
-    .object({ tickets: z.int().min(1).max(2147483647) })
+  const { tickets, expectedPrice } = z
+    .object({
+      expectedPrice: z
+        .string()
+        .regex(/^\d{1,10}(\.\d{1,2})?$/)
+        .optional(),
+      tickets: z.int().min(1).max(2147483647),
+    })
     .parse(req.body);
   const eventId = req.params.id;
   const result = await db.$transaction(async (tx) => {
     const event = await lockUpcoming(tx, eventId);
+    if (expectedPrice !== undefined && !event.price.equals(expectedPrice))
+      throw new Problem(409, "Ticket price changed. Please reopen checkout.");
     if (tickets > event.seats)
       throw new Problem(409, "Insufficient seats available");
     await tx.event.update({
@@ -58,4 +66,3 @@ bookings.post("/bookings/:id/cancel", async (req, res) => {
     }),
   );
 });
-

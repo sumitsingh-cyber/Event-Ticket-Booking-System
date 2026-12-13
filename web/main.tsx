@@ -219,6 +219,7 @@ function App() {
         if (panel === "Book") {
           await api("events/" + current.id + "/book", "POST", {
             tickets: count,
+            expectedPrice: current.price,
           });
           go(1);
           message("Booking confirmed");
