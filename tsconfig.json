@@ -1,1 +1,13 @@
-{"compilerOptions":{"module":"ESNext","moduleResolution":"Bundler","target":"ES2022","strict":true,"skipLibCheck":true,"jsx":"react-jsx","noEmit":true,"esModuleInterop":true},"include":["api","tests","web","prisma","*.ts"]}
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "esModuleInterop": true
+  },
+  "include": ["api", "tests", "web", "prisma", "*.ts"]
+}
