@@ -237,3 +237,22 @@ test("sold out and past cancellation preserve the confirmed record", async () =>
     "CONFIRMED",
   );
 });
+test('an outdated quote cannot silently buy at a higher price',async()=>{
+ const item=await db.event.create({data:{...event,code:'QUOTE'}})
+ await http.post('/api/events/'+item.id+'/book').set(auth(token)).send({tickets:1,expectedPrice:'8.99'}).expect(409,/price/)
+ assert.equal((await db.event.findUniqueOrThrow({where:{id:item.id}})).seats,3)
+})
+test('capacity limit includes sold tickets so cancellation cannot overflow stock',async()=>{
+ const item=await db.event.create({data:{...event,seats:1000000000,code:'MAX'}})
+ await book(1,item.id).expect(201)
+ await http.post('/api/events/'+item.id+'/add-seats').set(auth()).send({seats:1}).expect(409)
+})
+test('a storage rejection rolls back the seat decrement',async()=>{
+ const item=await db.event.create({data:{...event,code:'ROLLBACK'}})
+ await db.$executeRaw`ALTER TABLE "Booking" ADD CONSTRAINT test_failure CHECK ("tickets" <> 3) NOT VALID`
+ try{
+ await book(3,item.id).expect(500)
+ assert.equal((await db.event.findUniqueOrThrow({where:{id:item.id}})).seats,3)
+ assert.equal(await db.booking.count({where:{eventId:item.id}}),0)
+ }finally{await db.$executeRaw`ALTER TABLE "Booking" DROP CONSTRAINT test_failure`}
+})
