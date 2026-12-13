@@ -279,7 +279,7 @@ function App() {
         <div className="wrap flex items-center gap-6">
           <button className="brand" onClick={() => go(0)}>
             <Tickets />
-            Passline
+            Gatherly
           </button>
           <nav>
             {pages.map((name, i) =>

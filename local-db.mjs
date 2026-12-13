@@ -21,7 +21,7 @@ for (const name of ["passline", "passline_test"]) {
     if (e.code !== "42P04") throw e;
   }
 }
-console.log("Passline PostgreSQL ready");
+console.log("Gatherly PostgreSQL ready");
 process.on("SIGINT", async () => {
   await pg.stop();
   process.exit(0);

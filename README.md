@@ -1,4 +1,4 @@
-# Passline
+# Gatherly
 
 Discover Bengaluru events, reserve tickets and manage a general-admission inventory. This is a full-stack assessment project. A booking confirms a reservation in PostgreSQL. It does not collect payment.
 
@@ -29,7 +29,7 @@ npm run build
 npm start
 ~~~
 
-Open [Passline](http://127.0.0.1:4000). Register a customer or sign in with the admin email and password from the first seed. The avatar menu signs out. Re-running the seed preserves existing passwords and dates. It refuses to promote a registered customer. Rebuild after frontend edits and restart for API edits. Stop the app and database with Ctrl+C in their terminals.
+Open [Gatherly](http://127.0.0.1:4000). Register a customer or sign in with the admin email and password from the first seed. The avatar menu signs out. Re-running the seed preserves existing passwords and dates. It refuses to promote a registered customer. Rebuild after frontend edits and restart for API edits. Stop the app and database with Ctrl+C in their terminals.
 
 ## How to try it
 

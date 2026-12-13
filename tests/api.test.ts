@@ -5,9 +5,10 @@ import request from "supertest";
 import { app, db } from "../api/app";
 
 const http = request(app);
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 const credentials = {
- fullName:"Anaya Singh",confirmPassword:"test-buyer-password",
+  fullName: "Anaya Singh",
+  confirmPassword: "test-buyer-password",
   email: "buyer@example.org",
   password: "test-buyer-password",
 };
@@ -277,24 +278,36 @@ test("a storage rejection rolls back the seat decrement", async () => {
   }
 });
 
-test("registration requires a name and matching confirmation",async()=>{
- for(const input of [{fullName:'  '},{confirmPassword:'wrong'},{confirmPassword:undefined}]){
- await http.post('/api/auth/register').send({...credentials,email:'new@example.org',...input}).expect(400)
- }
- assert.equal(await db.user.count({where:{email:'new@example.org'}}),0)
-})
-test("JWT identifies the profile and rejects expiration and replay after logout",async()=>{
- const {email,password}=credentials
- const login=await http.post('/api/auth/login').send({email,password}).expect(200)
- const signed=login.body.token
- const profile=await http.get('/api/me').set(auth(signed)).expect(200)
- assert.equal(profile.body.fullName,credentials.fullName)
- const payload=jwt.verify(signed,process.env.JWT_SECRET!,{issuer:'gatherly'}) as jwt.JwtPayload
- assert.equal(payload.sub,profile.body.id)
- assert.ok(payload.jti)
- const expired=jwt.sign({...payload,exp:1},process.env.JWT_SECRET!)
- await http.get('/api/me').set(auth(expired)).expect(401)
- await http.post('/api/auth/logout').set(auth(signed)).expect(204)
- await http.get('/api/me').set(auth(signed)).expect(401)
- await http.get('/api/me').set(auth(token)).expect(200)
-})
+test("registration requires a name and matching confirmation", async () => {
+  for (const input of [
+    { fullName: "  " },
+    { confirmPassword: "wrong" },
+    { confirmPassword: undefined },
+  ]) {
+    await http
+      .post("/api/auth/register")
+      .send({ ...credentials, email: "new@example.org", ...input })
+      .expect(400);
+  }
+  assert.equal(await db.user.count({ where: { email: "new@example.org" } }), 0);
+});
+test("JWT identifies the profile and rejects expiration and replay after logout", async () => {
+  const { email, password } = credentials;
+  const login = await http
+    .post("/api/auth/login")
+    .send({ email, password })
+    .expect(200);
+  const signed = login.body.token;
+  const profile = await http.get("/api/me").set(auth(signed)).expect(200);
+  assert.equal(profile.body.fullName, credentials.fullName);
+  const payload = jwt.verify(signed, process.env.JWT_SECRET!, {
+    issuer: "gatherly",
+  }) as jwt.JwtPayload;
+  assert.equal(payload.sub, profile.body.id);
+  assert.ok(payload.jti);
+  const expired = jwt.sign({ ...payload, exp: 1 }, process.env.JWT_SECRET!);
+  await http.get("/api/me").set(auth(expired)).expect(401);
+  await http.post("/api/auth/logout").set(auth(signed)).expect(204);
+  await http.get("/api/me").set(auth(signed)).expect(401);
+  await http.get("/api/me").set(auth(token)).expect(200);
+});

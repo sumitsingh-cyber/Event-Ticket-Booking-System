@@ -16,6 +16,8 @@ enum Status {
 model User {
  id String @id @default(uuid())
  email String @unique
+ fullName String?
+ sessions Session[]
  passwordHash String
  role Role @default(CUSTOMER)
  bookings Booking[]
@@ -46,4 +48,13 @@ model Booking {
  status Status @default(CONFIRMED)
  @@index([userId,bookedAt])
  @@index([eventId])
+}
+
+model Session {
+ id String @id @default(uuid())
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ expiresAt DateTime @db.Timestamptz(3)
+ @@index([expiresAt])
+ @@index([userId])
 }

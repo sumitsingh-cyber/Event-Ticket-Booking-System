@@ -1,5 +1,5 @@
 {
-  "name": "passline",
+  "name": "gatherly",
   "version": "1.0.0",
   "scripts": {
     "db": "node local-db.mjs",
