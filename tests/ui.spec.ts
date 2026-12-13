@@ -142,18 +142,26 @@ test("Gatherly sign-up guides confirmation, restores identity and signs out", as
   await modal.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(account).toBeVisible();
 });
-test("landing page links to real inventory and fits mobile",async({page})=>{
- await page.goto("/")
- const heading=page.getByRole('heading',{name:/Find your next/i})
- await expect(heading).toBeVisible()
- await page.getByRole("button",{name:"Next event"}).click()
- await expect(page.locator(".showcase")).toContainText("Indie After Hours")
- await page.getByRole("button",{name:"Explore events",exact:true}).click()
- await expect(page.getByRole('heading',{name:'Discover events'})).toBeInViewport()
- await page.setViewportSize({width:375,height:812})
- await page.reload()
- await expect(heading).toBeVisible()
- expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375)
- await page.getByRole("button",{name:/View Sunset Frequency/}).click()
- await expect(page.getByRole('dialog')).toContainText('Welcome back')
-})
+test("landing page links to real inventory and fits mobile", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const heading = page.getByRole("heading", { name: /Find your next/i });
+  await expect(heading).toBeVisible();
+  await page.getByRole("button", { name: "Next event" }).click();
+  await expect(page.locator(".showcase")).toContainText("Indie After Hours");
+  await page
+    .getByRole("button", { name: "Explore events", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Discover events" }),
+  ).toBeInViewport();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.reload();
+  await expect(heading).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await page.getByRole("button", { name: /View Sunset Frequency/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Welcome back");
+});

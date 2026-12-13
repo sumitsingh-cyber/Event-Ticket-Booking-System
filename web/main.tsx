@@ -1,3 +1,4 @@
+import { Landing } from "./Landing";
 import { AuthForm } from "./AuthForm";
 import { EventFields } from "./EventFields";
 import { Checkout } from "./Checkout";
@@ -346,7 +347,10 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        {page === 0 && !active && hero && (
+        {page === 0 && !active && !user && (
+          <Landing featured={featured} slide={slide} turn={turn} book={book} />
+        )}
+        {page === 0 && !active && user && hero && (
           <Featured
             hero={hero}
             featured={featured}
@@ -355,7 +359,7 @@ function App() {
             book={book}
           />
         )}
-        <div className="title">
+        <div id="discover" className="title">
           <h2>
             {page === 0
               ? "Discover events"
