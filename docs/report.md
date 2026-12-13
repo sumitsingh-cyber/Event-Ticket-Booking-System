@@ -6,14 +6,14 @@ The Gatherly update with the landing page and Vercel entry point was tested on W
 |---|---|
 | Prisma generation and account migration | Passed |
 | TypeScript and Vite production build | Passed. Vite ignored two Lucide "use client" directives |
-| Node test runner and Supertest | 22 passed, 0 failed, 0 skipped |
+| Node test runner and Supertest | 26 passed, 0 failed, 0 skipped |
 | Playwright with Chrome | 6 passed |
 | npm audit | 0 reported vulnerabilities |
 | Gatherly local homepage and public catalog | HTTP 200 and 10 seeded events |
 
-The API suite took 3058.3952 ms and the Chrome suite took 19.9 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The database exception logged by the rollback API case is intentional. It checks that a failed insert leaves the full inventory available.
+The API suite took 5141.1825 ms and the Chrome suite took 17.2 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
 
-Three deployment tests check missing production settings and isolation of preview builds. The production migration and seed script also ran against the local test database with both migrations already applied.
+Four deployment tests check missing production settings and isolation of preview builds. The production migration and seed script also ran against the local test database with both migrations already applied.
 
 The account tests cover name validation, password confirmation, password visibility, sign-up, login, refresh, expired tokens, logout and isolation between sessions.
 
@@ -23,6 +23,6 @@ Coverage percentage was not measured. This local run excludes Docker, hosted CI,
 
 ## Hosted checks
 
-The Vercel production deployment of 2f0d2a8 served the landing page with HTTP 200. A Chrome smoke test on the public domain checked ten sample events, carousel navigation, mobile search, hidden login and disabled booking. Without the production database the API returned HTTP 503 with the catalog preview message. Public sign-in and booking were not verified. The local API tests use PostgreSQL.
+On 13 December 2026, production commit 677ac22 passed a live Chrome check against [Gatherly](https://gatherly-bengaluru.vercel.app/) with Neon PostgreSQL. The public endpoint returned ten events, and anonymous requests to the protected catalog returned 401. The check registered an account, signed out, confirmed a revoked token returned 401, signed back in with email and password and restored the authenticated profile after a refresh. Management returned 403 for the customer and 200 for the administrator. One free reservation was confirmed and then cancelled. Available seats returned to the initial count.
 
-[GitHub Actions](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions/runs/49115093155) passed for 2f0d2a8, including the Docker build.
+[GitHub Actions](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions/runs/49116497377) also passed for 677ac22, including the Docker build.

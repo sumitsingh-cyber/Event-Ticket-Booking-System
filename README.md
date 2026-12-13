@@ -1,6 +1,6 @@
 # Gatherly
 
-[Live landing page](https://gatherly-bengaluru.vercel.app/) · [CI runs](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions)
+[Live application](https://gatherly-bengaluru.vercel.app/) · [CI runs](https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System/actions)
 
 Discover Bengaluru events, reserve tickets and manage a general-admission inventory. This is a full-stack assessment project. A booking confirms a reservation in PostgreSQL. It does not collect payment.
 
@@ -43,7 +43,7 @@ Open [Gatherly](http://127.0.0.1:4000). Register a customer or sign in with the 
 
 ## Architecture
 
-React 19, TypeScript and Tailwind form a Vite SPA in web/. The client stores a two-hour bearer JWT in sessionStorage. This allows per-tab sign-in and exposes the token to scripts on the origin. Use HTTPS, a trusted origin and a fresh secret for hosting. The API verifies the signature, issuer, expiry, subject and session ID. Logout deletes the session row and discards the local token. Tokens from other logins still work. Expired sessions are pruned on sign-in. The server looks up current privileges on every protected request. Registration always creates a customer. Passwords are bcrypt hashes. Express applies Helmet, JSON size limits and in-process authentication rate limits.
+React 19, TypeScript and Tailwind form a Vite SPA in web/. The client stores a two-hour bearer JWT in sessionStorage. This allows per-tab sign-in and exposes the token to scripts on the origin. Use HTTPS, a trusted origin and a fresh secret for hosting. The API verifies the signature, issuer, audience, expiry, subject and session ID. Logout deletes the session row and discards the local token. Tokens from other logins still work. Expired sessions are pruned on sign-in. The server looks up current privileges on every protected request. Registration creates a customer and session atomically. Signed tokens target gatherly-api. API responses use private, no-store cache control. Passwords are bcrypt hashes. Express applies Helmet, JSON size limits and in-process authentication rate limits.
 
 The Express 5 application in backend/app.ts wires authentication and JSON errors. backend/auth.ts handles registration, login, verification and logout. catalog.ts builds validated filters. events.ts handles admin changes. bookings.ts holds transaction boundaries. core.ts owns the Prisma client and lock helpers. The PostgreSQL migration includes uniqueness, foreign keys and check constraints. Use migrations rather than db push to preserve these checks.
 
@@ -93,9 +93,9 @@ For Docker Compose, set POSTGRES_PASSWORD to a separate random alphanumeric valu
 
 ## Vercel deployment
 
-The main branch is linked to the gatherly-events Vercel project. The site builds with Vite. Requests under /api are rewritten to api/index.ts, which exports the same Express application used locally. The previously deployed landing page shows a sample catalog while PostgreSQL is pending. New production builds require a database URL and a signing key. A failed build leaves the previous deployment in place. In that state, sign-in and booking are disabled, and the API responds with HTTP 503. Use the local setup above to exercise the complete application.
+The main branch is linked to the gatherly-events Vercel project. The site builds with Vite. Requests under /api are rewritten to api/index.ts, which exports the same Express application used locally. Production uses Neon PostgreSQL in Singapore. A missing database URL or signing secret stops deployment. The live app supports sign-up, email and password login, JWT authorization, booking and cancellation.
 
-For full production service, connect an empty managed PostgreSQL database to Production and set DATABASE_URL. Use DATABASE_URL_UNPOOLED for migrations if the provider supplies it. Set a fresh JWT_SECRET of at least 32 characters. To bootstrap the example catalog and first administrator, set SEED_DEMO=true, ADMIN_EMAIL and ADMIN_PASSWORD in the hosting dashboard. Deploy from main. The production build generates Prisma Client, checks types, builds assets, runs migrations and optionally seeds. Disable SEED_DEMO after the first successful seed so deleted demo events stay deleted. Never use the local database URL or local development passwords on Vercel.
+For full production service, connect an empty managed PostgreSQL database to Production and set DATABASE_URL. Use DATABASE_URL_UNPOOLED for migrations if the provider supplies it. Set a fresh JWT_SECRET of at least 32 characters. To bootstrap the example catalog and first administrator, set SEED_DEMO=true, ADMIN_EMAIL and ADMIN_PASSWORD in the hosting dashboard. Deploy from main. The production build generates Prisma Client, checks types, builds assets, runs migrations and optionally seeds. Production seeding skips existing administrators and preserves event removals on subsequent deployments. Never use the local database URL or local development passwords on Vercel.
 
 Preview environments without DATABASE_URL use the sample catalog. Keep production secrets scoped to Production. After connecting a database and rebuilding, check that /api/preview returns the catalog and /api/events requires authentication, then test registration, purchase and cancellation.
 
