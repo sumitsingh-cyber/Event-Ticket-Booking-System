@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
-import { db, Problem } from "./core";
+import { db, Problem, lockEvent } from "./core";
 import { discover, fields } from "./catalog";
 export { discover };
 const admin: RequestHandler = (_, res, next) => {
@@ -29,12 +29,13 @@ events.put("/:id", admin, async (req, res) => {
   );
 });
 events.delete("/:id", admin, async (req, res) => {
-  const id=String(req.params.id)
- await db.$transaction(async tx=>{
- await tx.$queryRaw`SELECT id FROM "Event" WHERE id=${id} FOR UPDATE`
- if(await tx.booking.findFirst({where:{eventId:id}}))throw new Problem(409,"Events with booking history cannot be deleted")
- await tx.event.delete({where:{id}})
- })
+  const id = String(req.params.id);
+  await db.$transaction(async (tx) => {
+    await lockEvent(tx, id);
+    if (await tx.booking.findFirst({ where: { eventId: id } }))
+      throw new Problem(409, "Events with booking history cannot be deleted");
+    await tx.event.delete({ where: { id } });
+  });
   res.sendStatus(204);
 });
 events.post("/:id/add-seats", admin, async (req, res) => {
@@ -48,4 +49,3 @@ events.post("/:id/add-seats", admin, async (req, res) => {
     }),
   );
 });
-

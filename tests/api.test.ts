@@ -163,57 +163,77 @@ test("seat additions are positive and additive and edits cannot overwrite stock"
     .expect(400);
   assert.equal((await add(2).expect(200)).body.seats, 5);
 });
-const book=(tickets:unknown,eventId=id)=>http.post('/api/events/'+eventId+'/book').set(auth(token)).send({tickets})
-const remaining=async()=>(await db.event.findUniqueOrThrow({where:{id}})).seats
-const mine=(who=token)=>http.get('/api/bookings/me').set(auth(who))
-let bookingId:string
-const cancel=(who=token)=>http.post('/api/bookings/'+bookingId+'/cancel').set(auth(who))
-test('invalid quantities, past and missing events never debit inventory',async()=>{
- for(const t of [0,-1,1.2,'2',null,undefined])await book(t).expect(400,/tickets/)
- await book(6).expect(409,/seats/)
- await book(1,'missing').expect(404)
- const past=await db.event.findUniqueOrThrow({where:{code:'OLD'}})
- await book(1,past.id).expect(409,/started/)
- assert.equal(await remaining(),5)
- assert.equal(await db.booking.count(),0)
-})
-test('only two of eight concurrent pairs fit into five seats',async()=>{
- const responses=await Promise.all(Array.from({length:8},()=>book(2)))
- assert.equal(responses.filter(r=>r.status===201).length,2)
- assert.equal(responses.filter(r=>r.status===409).length,6)
- assert.equal(await remaining(),1)
-})
-test('history is private, timestamped and retains original price after edits',async()=>{
- await http.put('/api/events/'+id).set(auth()).send({price:20}).expect(200)
- const bookings=(await mine().expect(200)).body
- assert.equal(bookings.length,2)
- const b=bookings[0]
- bookingId=b.id
- assert.equal(b.status,'CONFIRMED')
- assert.equal(b.unitPrice,'10.45')
- assert.equal(b.total,'20.9')
- assert.equal(b.tickets,2)
- assert.ok(Date.parse(b.bookedAt))
- assert.equal(b.event.price,'20')
- assert.deepEqual((await mine(admin)).body,[])
- await http.delete('/api/events/'+id).set(auth()).expect(409)
-})
-test('even an admin cannot cancel for someone else',async()=>{
- await cancel(admin).expect(403)
- assert.equal(await remaining(),1)
-})
-test('concurrent cancellation restores seats exactly once',async()=>{
- const results=await Promise.all([cancel(),cancel()])
- assert.deepEqual(results.map(r=>r.status).sort(),[200,409])
- assert.equal(await remaining(),3)
- assert.equal((await mine()).body.find((b:any)=>b.id===bookingId).status,'CANCELLED')
- await cancel().expect(409)
-})
-test('sold out and past cancellation preserve the confirmed record',async()=>{
- bookingId=(await book(3).expect(201)).body.id
- await book(1).expect(409)
- await db.event.update({where:{id},data:{startsAt:new Date(0)}})
- await cancel().expect(409,/started/)
- assert.equal(await remaining(),0)
- assert.equal((await db.booking.findUniqueOrThrow({where:{id:bookingId}})).status,'CONFIRMED')
-})
+const book = (tickets: unknown, eventId = id) =>
+  http
+    .post("/api/events/" + eventId + "/book")
+    .set(auth(token))
+    .send({ tickets });
+const remaining = async () =>
+  (await db.event.findUniqueOrThrow({ where: { id } })).seats;
+const mine = (who = token) => http.get("/api/bookings/me").set(auth(who));
+let bookingId: string;
+const cancel = (who = token) =>
+  http.post("/api/bookings/" + bookingId + "/cancel").set(auth(who));
+test("invalid quantities, past and missing events never debit inventory", async () => {
+  for (const t of [0, -1, 1.2, "2", null, undefined])
+    await book(t).expect(400, /tickets/);
+  await book(6).expect(409, /seats/);
+  await book(1, "missing").expect(404);
+  const past = await db.event.findUniqueOrThrow({ where: { code: "OLD" } });
+  await book(1, past.id).expect(409, /started/);
+  assert.equal(await remaining(), 5);
+  assert.equal(await db.booking.count(), 0);
+});
+test("only two of eight concurrent pairs fit into five seats", async () => {
+  const responses = await Promise.all(Array.from({ length: 8 }, () => book(2)));
+  assert.equal(responses.filter((r) => r.status === 201).length, 2);
+  assert.equal(responses.filter((r) => r.status === 409).length, 6);
+  assert.equal(await remaining(), 1);
+});
+test("history is private, timestamped and retains original price after edits", async () => {
+  await http
+    .put("/api/events/" + id)
+    .set(auth())
+    .send({ price: 20 })
+    .expect(200);
+  const bookings = (await mine().expect(200)).body;
+  assert.equal(bookings.length, 2);
+  const b = bookings[0];
+  bookingId = b.id;
+  assert.equal(b.status, "CONFIRMED");
+  assert.equal(b.unitPrice, "10.45");
+  assert.equal(b.total, "20.9");
+  assert.equal(b.tickets, 2);
+  assert.ok(Date.parse(b.bookedAt));
+  assert.equal(b.event.price, "20");
+  assert.deepEqual((await mine(admin)).body, []);
+  await http
+    .delete("/api/events/" + id)
+    .set(auth())
+    .expect(409);
+});
+test("even an admin cannot cancel for someone else", async () => {
+  await cancel(admin).expect(403);
+  assert.equal(await remaining(), 1);
+});
+test("concurrent cancellation restores seats exactly once", async () => {
+  const results = await Promise.all([cancel(), cancel()]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  assert.equal(await remaining(), 3);
+  assert.equal(
+    (await mine()).body.find((b: any) => b.id === bookingId).status,
+    "CANCELLED",
+  );
+  await cancel().expect(409);
+});
+test("sold out and past cancellation preserve the confirmed record", async () => {
+  bookingId = (await book(3).expect(201)).body.id;
+  await book(1).expect(409);
+  await db.event.update({ where: { id }, data: { startsAt: new Date(0) } });
+  await cancel().expect(409, /started/);
+  assert.equal(await remaining(), 0);
+  assert.equal(
+    (await db.booking.findUniqueOrThrow({ where: { id: bookingId } })).status,
+    "CONFIRMED",
+  );
+});
