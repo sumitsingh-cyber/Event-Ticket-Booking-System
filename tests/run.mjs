@@ -7,7 +7,7 @@ process.env.DATABASE_URL = url.href;
 process.env.JWT_SECRET = "isolated-test-secret-for-api-specifications";
 for (const args of [
   ["node_modules/prisma/build/index.js", "migrate", "deploy"],
-  ["--import", "tsx", "--test", "tests/api.test.ts"],
+  ["--import", "tsx", "--test", "tests/api.test.ts", "tests/deploy.test.ts"],
 ]) {
   execFileSync(process.execPath, args, { stdio: "inherit" });
 }
