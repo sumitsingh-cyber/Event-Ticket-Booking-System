@@ -14,7 +14,7 @@ export default defineConfig({
     channel: process.platform === "win32" ? "chrome" : undefined,
   },
   webServer: {
-    command: "npm run seed && npm start",
+    command: "tsx tests/prepare.ts && npm run seed && npm start",
     url: baseURL + "/api/preview",
     env: {
       DATABASE_URL: url.href,
@@ -25,3 +25,4 @@ export default defineConfig({
     },
   },
 });
+
