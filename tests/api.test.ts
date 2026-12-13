@@ -318,3 +318,17 @@ test("the Vercel entry point serves the same catalog and protected endpoints", a
   await server.get("/api/events").expect(401);
   await server.get("/api/me").set(auth(token)).expect(200);
 });
+test('catalog-only preview supports searches without accepting credentials',async()=>{
+ const {previewCatalog}=await import('../web/preview.js')
+ assert.equal(previewCatalog(new URLSearchParams()).length,10)
+ assert.equal(previewCatalog(new URLSearchParams('category=Art&q=Wheel'))[0].name,'Pottery on the Wheel')
+ assert.equal(previewCatalog(new URLSearchParams('maxPrice=0')).length,1)
+ assert.equal(previewCatalog(new URLSearchParams('from=2099-01-01')).length,0)
+ process.env.VERCEL='1'
+ const old=process.env.DATABASE_URL
+ delete process.env.DATABASE_URL
+ try{await http.post('/api/auth/register').send({}).expect(503)}finally{
+ delete process.env.VERCEL
+ process.env.DATABASE_URL=old
+ }
+})
