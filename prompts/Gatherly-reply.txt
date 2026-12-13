@@ -1,0 +1,7 @@
+Renamed the app **Gatherly**. Refresh [the local site](http://127.0.0.1:4000/) and sign in again. Existing accounts and bookings are preserved. I kept the original workspace folder and database names to avoid disrupting your setup.
+
+**Sign-up** now includes full name, email, password, and confirmation with live matching and visibility controls. **Login** uses email and password. JWT sessions survive refresh, expire after two hours, and are revoked on logout.
+
+The production build, **17 API tests and 5 Chrome tests** passed. The dependency audit reported zero vulnerabilities.
+
+[Sign-up preview](<[local path]/Passline/docs/signup.jpg>) · [Verified Gatherly bundle](<[local path]/Gatherly.bundle>) · [Test report](<[local path]/Passline/docs/report.md>)

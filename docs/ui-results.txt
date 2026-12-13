@@ -1,13 +1,14 @@
 
-> passline@1.0.0 e2e
+> gatherly@1.0.0 e2e
 > playwright test
 
 
-Running 4 tests using 1 worker
+Running 5 tests using 1 worker
 
-  ok 1 tests\ui.spec.ts:19:1 › discover, filter, book a pair and cancel after refresh (1.3s)
-  ok 2 tests\ui.spec.ts:40:1 › admin creates, replenishes, edits and deletes (1.1s)
-  ok 3 tests\ui.spec.ts:71:1 › visitor discovery fits mobile, search and sold out state work (381ms)
-  ok 4 tests\ui.spec.ts:85:1 › loaded featured artwork and visitor catalog (384ms)
+  ok 1 tests\ui.spec.ts:27:1 › discover, filter, book a pair and cancel after refresh (1.4s)
+  ok 2 tests\ui.spec.ts:48:1 › admin creates, replenishes, edits and deletes (1.1s)
+  ok 3 tests\ui.spec.ts:79:1 › visitor discovery fits mobile, search and sold out state work (368ms)
+  ok 4 tests\ui.spec.ts:93:1 › loaded featured artwork and visitor catalog (387ms)
+  ok 5 tests\ui.spec.ts:104:1 › Gatherly sign-up guides confirmation, restores identity and signs out (1.3s)
 
-  4 passed (7.7s)
+  5 passed (9.3s)

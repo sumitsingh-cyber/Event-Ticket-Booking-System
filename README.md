@@ -4,7 +4,7 @@ Discover Bengaluru events, reserve tickets and manage a general-admission invent
 
 ![Desktop event discovery](docs/discover.jpg)
 
-[Mobile discovery](docs/mobile.jpg) · [Customer wallet](docs/wallet.jpg) · [Admin dashboard](docs/admin.jpg) · [Test report](docs/report.md) · [Reference research and plan](docs/plan.md)
+[Create an account](docs/signup.jpg) · [Mobile discovery](docs/mobile.jpg) · [Customer wallet](docs/wallet.jpg) · [Admin dashboard](docs/admin.jpg) · [Test report](docs/report.md) · [Reference research and plan](docs/plan.md)
 
 ## Local setup
 
@@ -29,6 +29,8 @@ npm run build
 npm start
 ~~~
 
+Upgrading from Passline? Keep the existing database URLs and local folder. The second migration adds optional names to existing profiles and a session table. Prior JWTs require a new login. New registrations must include a name and both password fields. Only the password hash is stored.
+
 Open [Gatherly](http://127.0.0.1:4000). Register a customer or sign in with the admin email and password from the first seed. The avatar menu signs out. Re-running the seed preserves existing passwords and dates. It refuses to promote a registered customer. Rebuild after frontend edits and restart for API edits. Stop the app and database with Ctrl+C in their terminals.
 
 ## How to try it
@@ -39,9 +41,9 @@ Open [Gatherly](http://127.0.0.1:4000). Register a customer or sign in with the 
 
 ## Architecture
 
-React 19, TypeScript and Tailwind form a Vite SPA in web/. The client stores a two-hour bearer JWT in sessionStorage. This allows per-tab sign-in and exposes the token to scripts on the origin. Use HTTPS, a trusted origin and a fresh secret for hosting. Logout discards the local token. A previously copied token remains valid until expiry. The server looks up current privileges on every protected request. Registration always creates a customer. Passwords are bcrypt hashes. Express applies Helmet, JSON size limits and in-process authentication rate limits.
+React 19, TypeScript and Tailwind form a Vite SPA in web/. The client stores a two-hour bearer JWT in sessionStorage. This allows per-tab sign-in and exposes the token to scripts on the origin. Use HTTPS, a trusted origin and a fresh secret for hosting. The API verifies the signature, issuer, expiry, subject and session ID. Logout deletes the session row and discards the local token. Tokens from other logins still work. Expired sessions are pruned on sign-in. The server looks up current privileges on every protected request. Registration always creates a customer. Passwords are bcrypt hashes. Express applies Helmet, JSON size limits and in-process authentication rate limits.
 
-The Express 5 application in api/app.ts wires authentication and JSON errors. catalog.ts builds validated filters. events.ts handles admin changes. bookings.ts holds transaction boundaries. core.ts owns the Prisma client and lock helpers. The PostgreSQL migration includes uniqueness, foreign keys and check constraints. Use migrations rather than db push to preserve these checks.
+The Express 5 application in api/app.ts wires authentication and JSON errors. api/auth.ts handles registration, login, verification and logout. catalog.ts builds validated filters. events.ts handles admin changes. bookings.ts holds transaction boundaries. core.ts owns the Prisma client and lock helpers. The PostgreSQL migration includes uniqueness, foreign keys and check constraints. Use migrations rather than db push to preserve these checks.
 
 **Concurrency.** A transaction locks one event row using a parameterized FOR UPDATE before checking time, inventory and the optional quoted price. Other writers on that event wait. A reservation decrements seats and inserts a booking with decimal unit and total prices in one transaction. Cancellation verifies ownership and makes a conditional CONFIRMED to CANCELLED transition under the same event lock. Only the transaction that changed the status increments seats. Replenishment accounts for outstanding tickets when enforcing the one-billion capacity limit. Different events can be reserved independently. The browser clock only affects display. The API clock decides the cutoff after lock acquisition.
 
@@ -51,7 +53,9 @@ All paths below are relative to /api. Send JSON. Supply `Authorization: Bearer <
 
 | Method and path | Access | Input or result |
 |---|---|---|
-| POST /auth/register, /auth/login | Public | email and password (8 characters minimum, 72 bytes maximum). Returns token, email and role |
+| POST /auth/register | Public | fullName, email, password (8 characters minimum, 72 bytes maximum), confirmPassword. Returns profile, role, expiresAt and JWT |
+| POST /auth/login | Public | email and password. Returns the same signed-in response |
+| POST /auth/logout | Signed in | Invalidates this session. Returns 204 |
 | GET /me | Signed in | Current identity |
 | GET /preview | Public | Read-only upcoming catalog for discovery |
 | GET /events, /events/search | Signed in | Upcoming, earliest first. Optional q, name, venue, category, from, to, minPrice, maxPrice |
