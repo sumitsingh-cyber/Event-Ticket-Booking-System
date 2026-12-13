@@ -44,7 +44,7 @@ bookings.post("/bookings/:id/cancel", async (req, res) => {
       if (b.userId !== res.locals.user.id)
         throw new Problem(403, "Only the buyer may cancel");
       const eventId = b.eventId;
-      const event = await lockUpcoming(tx, eventId);
+      await lockUpcoming(tx, eventId);
       const change = await tx.booking.updateMany({
         where: { id, status: "CONFIRMED" },
         data: { status: "CANCELLED" },
@@ -58,3 +58,4 @@ bookings.post("/bookings/:id/cancel", async (req, res) => {
     }),
   );
 });
+

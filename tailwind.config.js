@@ -1,1 +1,1 @@
-export default {content:['./web/**/*.tsx']}
+export default { content: ["./web/**/*.tsx"] };
