@@ -1,0 +1,10 @@
+node_modules/
+.env
+.pg*/
+dist/
+test-results/
+playwright-report/
+*.log
+*.bundle
+.local*
+
