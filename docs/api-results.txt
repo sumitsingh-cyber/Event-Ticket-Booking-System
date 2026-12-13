@@ -1,0 +1,114 @@
+
+> passline@1.0.0 test
+> node tests/run.mjs
+
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "passline_test", schema "public" at "127.0.0.1:55438"
+
+1 migration found in prisma/migrations
+
+
+No pending migrations to apply.
+TAP version 13
+# Subtest: registration rejects malformed inputs and stores a hash without granting requested privileges
+ok 1 - registration rejects malformed inputs and stores a hash without granting requested privileges
+  ---
+  duration_ms: 577.5242
+  ...
+# Subtest: login denies bad passwords and issues a verifiable session
+ok 2 - login denies bad passwords and issues a verifiable session
+  ---
+  duration_ms: 268.2593
+  ...
+# Subtest: all event paths require identity and writes require an admin
+ok 3 - all event paths require identity and writes require an admin
+  ---
+  duration_ms: 160.7396
+  ...
+# Subtest: reject bad data and duplicate event codes including edits
+ok 4 - reject bad data and duplicate event codes including edits
+  ---
+  duration_ms: 64.7319
+  ...
+# Subtest: upcoming search intersects text, category, venue, time and price
+ok 5 - upcoming search intersects text, category, venue, time and price
+  ---
+  duration_ms: 49.393
+  ...
+# Subtest: seat additions are positive and additive and edits cannot overwrite stock
+ok 6 - seat additions are positive and additive and edits cannot overwrite stock
+  ---
+  duration_ms: 22.1827
+  ...
+# Subtest: invalid quantities, past and missing events never debit inventory
+ok 7 - invalid quantities, past and missing events never debit inventory
+  ---
+  duration_ms: 52.0305
+  ...
+# Subtest: only two of eight concurrent pairs fit into five seats
+ok 8 - only two of eight concurrent pairs fit into five seats
+  ---
+  duration_ms: 84.5171
+  ...
+# Subtest: history is private, timestamped and retains original price after edits
+ok 9 - history is private, timestamped and retains original price after edits
+  ---
+  duration_ms: 24.8989
+  ...
+# Subtest: even an admin cannot cancel for someone else
+ok 10 - even an admin cannot cancel for someone else
+  ---
+  duration_ms: 6.2283
+  ...
+# Subtest: concurrent cancellation restores seats exactly once
+ok 11 - concurrent cancellation restores seats exactly once
+  ---
+  duration_ms: 25.7545
+  ...
+# Subtest: sold out and past cancellation preserve the confirmed record
+ok 12 - sold out and past cancellation preserve the confirmed record
+  ---
+  duration_ms: 21.6597
+  ...
+# Subtest: an outdated quote cannot silently buy at a higher price
+ok 13 - an outdated quote cannot silently buy at a higher price
+  ---
+  duration_ms: 8.0219
+  ...
+# Subtest: capacity limit includes sold tickets so cancellation cannot overflow stock
+ok 14 - capacity limit includes sold tickets so cancellation cannot overflow stock
+  ---
+  duration_ms: 14.6012
+  ...
+# PrismaClientUnknownRequestError: 
+# Invalid `tx.booking.create()` invocation in
+# <checkout>\\api\\bookings.ts:35:23
+#   32   where: { id: eventId },
+#   33   data: { seats: { decrement: tickets } },
+#   34 });
+# → 35 return tx.booking.create(
+# Error occurred during query execution:
+# ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \\"Booking\\" violates check constraint \\"test_failure\\"", severity: "ERROR", detail: Some("Failing row contains (0b9ec4aa-be76-4166-b32f-df3075289eba, fad61241-4919-4999-b2dd-e74dbcf31915, 41dcea53-e624-44c1-8d16-9cfd3b0551f6, 3, 10.45, 31.35, 2026-12-13 17:59:09.435+05:30, CONFIRMED)."), column: None, hint: None }), transient: false })
+#     at ei.handleRequestError (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:237:13)
+#     at ei.handleAndLogRequestError (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)
+#     at ei.request (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)
+#     at async a (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:833:24)
+#     at async Proxy._transactionWithCallback (<checkout>\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:722:18)
+#     at async <anonymous> (<checkout>\\api\\bookings.ts:25:18) {
+#   clientVersion: '6.19.3'
+# }
+# Subtest: a storage rejection rolls back the seat decrement
+ok 15 - a storage rejection rolls back the seat decrement
+  ---
+  duration_ms: 15.9948
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2047.6971
+
