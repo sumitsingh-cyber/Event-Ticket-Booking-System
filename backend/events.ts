@@ -11,7 +11,30 @@ const admin: RequestHandler = (_, res, next) => {
 export const events = Router();
 events.get(["/", "/search"], discover);
 events.get("/manage", admin, async (_, res) => {
-  res.json(await db.event.findMany({ orderBy: { startsAt: "desc" } }));
+  // Read seats and confirmed totals from a single snapshot during concurrent sales.
+  const [shows, groups] = await db.$transaction(
+    [
+      db.event.findMany({ orderBy: { startsAt: "desc" } }),
+      db.booking.groupBy({
+        by: ["eventId"],
+        orderBy: { eventId: "asc" },
+        where: { status: "CONFIRMED" },
+        _sum: { tickets: true, total: true },
+      }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
+  const totals = new Map(groups.map((row) => [row.eventId, row._sum]));
+  res.json(
+    shows.map((e) => {
+      const stats = totals.get(e.id);
+      return {
+        ...e,
+        booked: stats?.tickets ?? 0,
+        value: stats?.total?.toString() ?? "0",
+      };
+    }),
+  );
 });
 events.post("/", admin, async (req, res) => {
   const data = fields

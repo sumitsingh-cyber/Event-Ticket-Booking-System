@@ -41,11 +41,13 @@ model Booking {
  eventId String
  user User @relation(fields:[userId],references:[id])
  event Event @relation(fields:[eventId],references:[id])
+ requestKey String? @db.Uuid
  tickets Int
  unitPrice Decimal @db.Decimal(12,2)
  total Decimal @db.Decimal(22,2)
  bookedAt DateTime @default(now()) @db.Timestamptz(3)
  status Status @default(CONFIRMED)
+ @@unique([userId,eventId,requestKey],map:"booking_retry_key")
  @@index([userId,bookedAt])
  @@index([eventId])
 }
@@ -58,3 +60,4 @@ model Session {
  @@index([expiresAt])
  @@index([userId])
 }
+

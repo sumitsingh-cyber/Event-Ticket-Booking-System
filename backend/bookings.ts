@@ -22,8 +22,28 @@ bookings.post("/events/:id/book", async (req, res) => {
     })
     .parse(req.body);
   const eventId = req.params.id;
+  const userId: string = res.locals.user.id;
+  const requestKey = z.uuid().optional().parse(req.get("Idempotency-Key"));
   const result = await db.$transaction(async (tx) => {
     const event = await lockUpcoming(tx, eventId);
+    // Look up retries under the inventory lock, before testing remaining seats.
+    if (requestKey) {
+      const prior = await tx.booking.findUnique({
+        where: { userId_eventId_requestKey: { userId, eventId, requestKey } },
+      });
+      if (prior) {
+        if (
+          prior.tickets !== tickets ||
+          (expectedPrice !== undefined &&
+            !prior.unitPrice.equals(expectedPrice))
+        )
+          throw new Problem(
+            409,
+            "This checkout key was already used for a different order",
+          );
+        return { booking: prior, replayed: true };
+      }
+    }
     if (expectedPrice !== undefined && !event.price.equals(expectedPrice))
       throw new Problem(409, "Ticket price changed. Please reopen checkout.");
     if (tickets > event.seats)
@@ -32,17 +52,19 @@ bookings.post("/events/:id/book", async (req, res) => {
       where: { id: eventId },
       data: { seats: { decrement: tickets } },
     });
-    return tx.booking.create({
+    const booking = await tx.booking.create({
       data: {
-        userId: res.locals.user.id,
+        userId,
+        requestKey,
         eventId,
         tickets,
         unitPrice: event.price,
         total: event.price.mul(tickets),
       },
     });
+    return { booking, replayed: false };
   });
-  res.status(201).json(result);
+  res.status(result.replayed ? 200 : 201).json(result.booking);
 });
 bookings.post("/bookings/:id/cancel", async (req, res) => {
   const id = req.params.id;
