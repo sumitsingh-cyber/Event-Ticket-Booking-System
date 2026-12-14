@@ -298,3 +298,30 @@ test("organizer sees inventory and confirmed booking value", async ({
     page.locator("article").first().getByRole("progressbar"),
   ).toBeVisible();
 });
+test("print isolates the selected ticket and shows the original unit price", async ({
+  page,
+}) => {
+  await login(page, true);
+  for (const n of [1, 2]) {
+    await page
+      .locator("article")
+      .filter({ hasText: "Pottery on the Wheel" })
+      .getByText("Book", { exact: true })
+      .click();
+    await page.getByText("Confirm booking").click();
+    await expect(page.locator(".pass")).toHaveCount(n);
+    if (n === 1)
+      await page.getByRole("button", { name: "Discover", exact: true }).click();
+  }
+  const selected = page.locator(".pass").last();
+  await page.evaluate(() => {
+    window.print = () => {};
+  });
+  await selected.getByText("Print ticket").click();
+  await page.emulateMedia({ media: "print" });
+  await expect(selected).toBeVisible();
+  await expect(page.locator(".pass").first()).toBeHidden();
+  await expect(selected).toContainText("1,200 each");
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".pass").first()).toBeVisible();
+});
