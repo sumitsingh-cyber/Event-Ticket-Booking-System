@@ -373,6 +373,59 @@ test("a failed session insert cannot leave a half-registered email", async () =>
     await db.$executeRaw`ALTER TABLE "Session" DROP CONSTRAINT reject_new_session`;
   }
 });
+test("concurrent retries reserve the last pair once and never revive a cancelled order", async () => {
+  const item = await db.event.create({
+    data: { ...event, code: "RETRY", seats: 2 },
+  });
+  const reserve = (tickets = 2) =>
+    http
+      .post("/api/events/" + item.id + "/book")
+      .set(auth(token))
+      .set("Idempotency-Key", "e950bcf3-07c7-4709-875b-677ba151e834")
+      .send({ tickets });
+  const responses = await Promise.all([reserve(), reserve(), reserve()]);
+  assert.deepEqual(responses.map((r) => r.status).sort(), [200, 200, 201]);
+  assert.equal(new Set(responses.map((r) => r.body.id)).size, 1);
+  await reserve(1).expect(409, /different/);
+  await http
+    .post("/api/bookings/" + responses[0].body.id + "/cancel")
+    .set(auth(token))
+    .expect(200);
+  assert.equal((await reserve().expect(200)).body.status, "CANCELLED");
+  assert.equal(await db.booking.count({ where: { eventId: item.id } }), 1);
+  assert.equal(
+    (await db.event.findUniqueOrThrow({ where: { id: item.id } })).seats,
+    2,
+  );
+});
+test("admin occupancy excludes cancellations and totals preserve historical prices", async () => {
+  const item = await db.event.create({
+    data: { ...event, code: "STATS", seats: 6 },
+  });
+  const stats = async () =>
+    (await http.get("/api/events/manage").set(auth()).expect(200)).body.find(
+      (e: any) => e.id === item.id,
+    );
+  await http.get("/api/events/manage").set(auth(token)).expect(403);
+  const b = await book(2, item.id).expect(201);
+  await http
+    .put("/api/events/" + item.id)
+    .set(auth())
+    .send({ price: 50 })
+    .expect(200);
+  await book(1, item.id).expect(201);
+  assert.equal((await stats()).booked, 3);
+  assert.equal((await stats()).value, "70.9");
+  await http
+    .post("/api/bookings/" + b.body.id + "/cancel")
+    .set(auth(token))
+    .expect(200);
+  const summary = await stats();
+  assert.equal(summary.booked, 1);
+  assert.equal(summary.value, "50");
+  assert.equal(summary.seats, 5);
+  assert.equal(summary.bookings, undefined);
+});
 test("running the production seed again preserves intentional event removals", async () => {
   if (!new URL(process.env.DATABASE_URL!).pathname.endsWith("_test"))
     throw Error("Test database only");
