@@ -394,3 +394,60 @@ test("unavailable shared events leave discovery usable", async ({ page }) => {
   await expect(page.getByText("This event is no longer listed.")).toBeVisible();
   await expect(page.locator("article")).toHaveCount(10);
 });
+test("landing footer connects discovery, accounts and booking help", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toBeVisible();
+  await expect(page.locator("article")).toHaveCount(10);
+  await footer.scrollIntoViewIfNeeded();
+  await footer.screenshot({ path: "docs/footer.jpg" });
+  await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/sumitsingh-cyber/Event-Ticket-Booking-System",
+  );
+  await footer.getByText("Can I cancel a booking?").click();
+  await expect(footer.getByText(/before the event starts/)).toBeVisible();
+  await footer.getByText("All events").click();
+  await expect(page.locator("#discover")).toBeInViewport();
+  await footer.getByText("Free events").click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.locator("#discover")).toBeInViewport();
+  await page.getByText("Reset", { exact: true }).click();
+  await footer.getByText("Seats available").click();
+  await expect(page.locator("article")).toHaveCount(9);
+  await page.getByText("Reset", { exact: true }).click();
+  await footer.getByText("Ticket wallet").click();
+  await expect(page.getByRole("dialog", { name: "Log in" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await footer.getByText("Join Gatherly").click();
+  await expect(page.getByRole("dialog", { name: "Sign up" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await footer.getByText("Saved events").click();
+  await expect(
+    page.getByRole("heading", { name: "Saved", exact: true }),
+  ).toBeVisible();
+  await expect(footer).toHaveCount(0);
+});
+test("mobile footer clears bottom navigation and returns to top", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.locator("article")).toHaveCount(10);
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.screenshot({ path: "docs/footer-mobile.jpg" });
+  const back = footer.getByText("Back to top");
+  const box = await back.boundingBox();
+  expect(box!.y + box!.height).toBeLessThan(
+    (await page.locator("header nav").boundingBox())!.y,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await back.click();
+  await expect(page.locator("header")).toBeInViewport();
+});
