@@ -1,53 +1,114 @@
 import React from "react";
 import {
-  type Show,
+  CalendarDays,
+  CalendarPlus,
+  MapPin,
+  Printer,
+  Tickets,
+  CheckCircle2,
+} from "lucide-react";
+import {
   type Booking,
+  type Show,
   type Panel,
   date,
   money,
   hasStarted,
 } from "./client";
-export function Wallet({
-  orders,
-  open,
-}: {
+import { calendarLink } from "./calendar";
+import "./passes.css";
+
+type Props = {
   orders: Booking[];
   open: (p: Panel, e: Show, b: Booking) => void;
-}) {
+};
+function printTicket(id: string) {
+  const pass = document.getElementById("pass-" + id);
+  if (!pass) return;
+  pass.classList.add("printing");
+  window.addEventListener(
+    "afterprint",
+    () => pass.classList.remove("printing"),
+    { once: true },
+  );
+  window.print();
+}
+export function Wallet({ orders, open }: Props) {
+  if (!orders.length) return <p>No bookings yet.</p>;
   return (
-    <>
-      {!orders.length && <p>No bookings yet.</p>}
-      {orders.map((b) => (
-        <article className="row" key={b.id}>
-          <img src={"/" + b.event.art + ".webp"} alt="" />
-          <div className="flex-1">
-            <small
-              className={
-                b.status === "CANCELLED" ? "text-gray-500" : "text-emerald-700"
-              }
-            >
-              {b.status}
-            </small>
-            <h3>{b.event.name}</h3>
-            <p>
-              {date(b.event.startsAt)} · {b.event.venue}
-            </p>
-            <p>
-              {b.tickets} × {money(b.unitPrice)} · Booked {date(b.bookedAt)}
-            </p>
-            <small>#{b.id.slice(0, 8)}</small>
-          </div>
-          <b>{money(b.total)}</b>
-          {b.status === "CONFIRMED" && !hasStarted(b.event) && (
-            <button
-              className="outlineBtn"
-              onClick={() => open("Cancel", b.event, b)}
-            >
-              Cancel
-            </button>
-          )}
-        </article>
-      ))}
-    </>
+    <div className="wallet">
+      {orders.map((b) => {
+        const active = b.status === "CONFIRMED" && !hasStarted(b.event);
+        return (
+          <article
+            id={"pass-" + b.id}
+            className={"pass " + (active ? "" : "inactive")}
+            key={b.id}
+          >
+            <div className="passPhoto">
+              <img src={"/" + b.event.art + ".webp"} alt="" />
+              <span>
+                <Tickets />
+                Gatherly
+              </span>
+            </div>
+            <div className="passInfo">
+              <div className="flex items-center gap-3 flex-wrap">
+                <small className="passState">
+                  {active && <CheckCircle2 />}
+                  {b.status}
+                </small>
+                <small>{b.event.code}</small>
+              </div>
+              <h3>{b.event.name}</h3>
+              <p>
+                <CalendarDays />
+                {date(b.event.startsAt)} ·{" "}
+                {new Date(b.event.startsAt).getFullYear()}
+              </p>
+              <p>
+                <MapPin />
+                {b.event.venue}
+              </p>
+              <p className="bookedOn">Booked {date(b.bookedAt)}</p>
+              {active && (
+                <div className="passActions">
+                  <a
+                    download={"Gatherly-" + b.event.code + ".ics"}
+                    href={calendarLink(b)}
+                  >
+                    <CalendarPlus />
+                    Add to calendar
+                  </a>
+                  <button onClick={() => printTicket(b.id)}>
+                    <Printer />
+                    Print ticket
+                  </button>
+                  <button onClick={() => open("Cancel", b.event, b)}>
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="stub">
+              <div>
+                <small>Admission</small>
+                <strong>
+                  {b.tickets} {b.tickets === 1 ? "ticket" : "tickets"}
+                </strong>
+              </div>
+              <div>
+                <small>Total</small>
+                <strong>{money(b.total)}</strong>
+              </div>
+              <div>
+                <small>Booking reference</small>
+                <code>{b.id}</code>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
   );
 }

@@ -61,10 +61,12 @@ export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
+  requestKey?: string,
 ): Promise<T> {
   const r = await fetch("/api/" + path, {
     method,
     headers: {
+      ...(requestKey ? { "Idempotency-Key": requestKey } : {}),
       "Content-Type": "application/json",
       Authorization: "Bearer " + (sessionStorage.token || ""),
     },

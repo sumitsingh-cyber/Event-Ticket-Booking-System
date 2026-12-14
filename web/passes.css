@@ -1,0 +1,227 @@
+.shortcuts,
+.passInfo p,
+.passActions,
+.passActions a,
+.passState,
+.passPhoto span,
+.metrics span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.shortcuts {
+  margin: -6px 0 22px;
+  flex-wrap: wrap;
+}
+.shortcuts button,
+.passActions button,
+.passActions a {
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.shortcuts button[aria-pressed] {
+  background: #f6f5fa;
+}
+.shortcuts button[aria-pressed="true"],
+.passActions a {
+  background: #eeeaff;
+  color: #5533cf;
+}
+.shortcuts button:hover,
+.passActions a:hover {
+  box-shadow: inset 0 0 0 1px #ae9af5;
+}
+.shortcuts span {
+  margin-left: auto;
+  color: #6c6778;
+  font-size: 13px;
+}
+.wallet {
+  display: grid;
+  gap: 24px;
+}
+.pass {
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr) 24%;
+  max-width: 1040px;
+  border: 1px solid #e5e1ef;
+  box-shadow: 0 6px 25px #29145509;
+  border-radius: 22px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.passPhoto {
+  position: relative;
+}
+.passPhoto img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.passPhoto span {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  color: white;
+  background: #17122dcc;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.passInfo,
+.stub {
+  padding: 26px;
+}
+.passInfo h3 {
+  font-size: 23px;
+  margin: 14px 0 8px;
+}
+.passInfo p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+.passInfo svg {
+  flex-shrink: 0;
+  width: 16px;
+}
+.passInfo .bookedOn {
+  font-size: 12px;
+  color: #776f85;
+  margin-top: 12px;
+}
+.passActions {
+  margin-top: 17px;
+  flex-wrap: wrap;
+}
+.passActions button:last-child {
+  color: #af2549;
+}
+.passState {
+  background: #e3f8ed;
+  color: #10744c;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.inactive .passPhoto {
+  filter: grayscale(1);
+}
+.inactive .passState {
+  background: #eeedf1;
+  color: #565360;
+}
+.stub {
+  background: #f8f7ff;
+  border-left: 2px dashed #dcd6f6;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+}
+.stub strong,
+.stub code {
+  display: block;
+}
+.stub strong {
+  font-size: 19px;
+}
+.stub code {
+  font-size: 12px;
+}
+.stub small {
+  color: #69627a;
+  font-size: 12px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.metrics > div {
+  padding: 20px;
+  border-radius: 16px;
+  background: #f7f6fc;
+  overflow-wrap: anywhere;
+}
+.metrics span {
+  font-size: 14px;
+  color: #59536b;
+}
+.metrics svg {
+  color: #6b43ed;
+}
+.metrics strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 8px;
+}
+.occupancy {
+  width: 200px;
+}
+.occupancy div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.occupancy progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #6b43ed;
+}
+@media screen and (max-width: 900px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .metrics > div {
+    padding: 14px;
+  }
+  .metrics strong {
+    font-size: 20px;
+  }
+  .pass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .passPhoto {
+    height: 145px;
+  }
+  .passInfo,
+  .stub {
+    padding: 18px;
+  }
+  .stub {
+    grid-template-columns: 1fr 1fr;
+    border-left: none;
+    border-top: 2px dashed #dcd6f6;
+  }
+  .stub div:last-child {
+    grid-column: 1/-1;
+  }
+  .passActions {
+    gap: 2px;
+  }
+  .passActions button,
+  .passActions a {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+  .occupancy {
+    width: 100%;
+  }
+}
+@media print {
+  body:has(.printing)
+    :is(header, dialog, .toast, #discover, .passActions, .pass:not(.printing)) {
+    display: none !important;
+  }
+  .printing {
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+}

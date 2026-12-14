@@ -1,3 +1,4 @@
+import { Metrics, Occupancy, type ManagedEvent } from "./Metrics";
 import { previewCatalog } from "./preview";
 const catalogOnly = import.meta.env.CATALOG_ONLY;
 import { Landing } from "./Landing";
@@ -65,6 +66,9 @@ function App() {
   const [query, search] = useState(""),
     [category, choose] = useState("All");
   const [filters, filter] = useState<Record<string, string>>({});
+  const checkoutKey = useRef("");
+  const [onlyFree, setOnlyFree] = useState(false),
+    [onlyAvailable, setOnlyAvailable] = useState(false);
   const [slide, turn] = useState(0);
   const [panel, setPanel] = useState<Panel>();
   const [error, fail] = useState(""),
@@ -82,8 +86,14 @@ function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<Show | "wallet" | undefined>(undefined);
   const active =
-    category !== "All" || !!query || Object.keys(filters).length > 0;
+    onlyFree ||
+    onlyAvailable ||
+    category !== "All" ||
+    !!query ||
+    Object.keys(filters).length > 0;
   function reset() {
+    setOnlyFree(false);
+    setOnlyAvailable(false);
     choose("All");
     search("");
     filter({});
@@ -100,6 +110,7 @@ function App() {
   }
   function open(p: Panel, e?: Show, b?: Booking) {
     fail("");
+    if (p === "Book") checkoutKey.current = crypto.randomUUID();
     qty(1);
     select(e);
     pick(b);
@@ -201,7 +212,19 @@ function App() {
   }, [user, page, category, query, filters, tick]);
   const featured = [...catalog].sort((a, b) => a.art - b.art).slice(0, 4);
   const hero = featured[slide % featured.length];
-  const visible = page === 2 ? list.filter((e) => saved.includes(e.id)) : list;
+  const managed =
+    page === 3
+      ? list.filter((e): e is ManagedEvent => "booked" in e && "value" in e)
+      : [];
+  const visible =
+    page === 3
+      ? managed
+      : page === 2
+        ? list.filter((e) => saved.includes(e.id))
+        : list.filter(
+            (e) =>
+              (!onlyFree || +e.price === 0) && (!onlyAvailable || !closed(e)),
+          );
   const categories = [
     "All",
     ...new Set([
@@ -252,12 +275,21 @@ function App() {
         return;
       } else {
         if (panel === "Book") {
-          await api("events/" + current.id + "/book", "POST", {
-            tickets: count,
-            expectedPrice: current.price,
-          });
+          const booking = await api<Booking>(
+            "events/" + current.id + "/book",
+            "POST",
+            {
+              tickets: count,
+              expectedPrice: current.price,
+            },
+            checkoutKey.current,
+          );
           go(1);
-          message("Booking confirmed");
+          message(
+            booking.status === "CONFIRMED"
+              ? "Booking confirmed"
+              : "This reservation was already cancelled",
+          );
         }
         if (panel === "Cancel") {
           await api("bookings/" + order!.id + "/cancel", "POST");
@@ -284,7 +316,11 @@ function App() {
       }
       close();
     } catch (e) {
-      fail((e as Error).message);
+      fail(
+        panel === "Book" && e instanceof TypeError
+          ? "Connection lost. Retry here with the same quantity or check My bookings."
+          : (e as Error).message,
+      );
       refresh((t) => t + 1);
     } finally {
       lock(false);
@@ -392,7 +428,6 @@ function App() {
           </h2>
           {page === 0 && (
             <div className="flex gap-2">
-              {active && <button onClick={reset}>Reset</button>}
               <button className="outlineBtn" onClick={() => open("Filters")}>
                 <SlidersHorizontal />
                 Filters{Object.keys(filters).length || ""}
@@ -420,6 +455,28 @@ function App() {
             ))}
           </div>
         )}
+        {page === 0 && (
+          <div className="shortcuts">
+            <button
+              aria-pressed={onlyFree}
+              onClick={() => setOnlyFree(!onlyFree)}
+            >
+              Free only
+            </button>
+            <button
+              aria-pressed={onlyAvailable}
+              onClick={() => setOnlyAvailable(!onlyAvailable)}
+            >
+              Available only
+            </button>
+            {active && <button onClick={reset}>Reset</button>}
+            {!loading && (
+              <span>
+                {visible.length} {visible.length === 1 ? "event" : "events"}
+              </span>
+            )}
+          </div>
+        )}
         {error && !panel && <p role="alert">{error}</p>}
         {loading ? (
           <p role="status">Loading…</p>
@@ -429,6 +486,7 @@ function App() {
           </>
         ) : (
           <>
+            {page === 3 && <Metrics events={managed} />}
             {!visible.length && (
               <div className="empty">
                 {page === 2
@@ -460,6 +518,7 @@ function App() {
                         {e.seats} seats · {money(e.price)}
                       </p>
                     </div>
+                    <Occupancy event={e as ManagedEvent} />
                     <div className="flex">
                       {(["Add seats", "Edit", "Delete"] as const).map((p) => (
                         <button key={p} onClick={() => open(p, e)}>
