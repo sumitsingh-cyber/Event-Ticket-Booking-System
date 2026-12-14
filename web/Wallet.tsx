@@ -1,5 +1,12 @@
 import React from "react";
-import { type Show, type Booking, type Panel, date, money } from "./client";
+import {
+  type Show,
+  type Booking,
+  type Panel,
+  date,
+  money,
+  hasStarted,
+} from "./client";
 export function Wallet({
   orders,
   open,
@@ -31,15 +38,14 @@ export function Wallet({
             <small>#{b.id.slice(0, 8)}</small>
           </div>
           <b>{money(b.total)}</b>
-          {b.status === "CONFIRMED" &&
-            Date.parse(b.event.startsAt) > Date.now() && (
-              <button
-                className="outlineBtn"
-                onClick={() => open("Cancel", b.event, b)}
-              >
-                Cancel
-              </button>
-            )}
+          {b.status === "CONFIRMED" && !hasStarted(b.event) && (
+            <button
+              className="outlineBtn"
+              onClick={() => open("Cancel", b.event, b)}
+            >
+              Cancel
+            </button>
+          )}
         </article>
       ))}
     </>

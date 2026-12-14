@@ -35,6 +35,7 @@ import "./style.css";
 import {
   api,
   closed,
+  hasStarted,
   date,
   money,
   type Show,
@@ -87,8 +88,8 @@ function App() {
     search("");
     filter({});
   }
-  function go(i: number) {
-    if (i === 1 && !user) {
+  function go(i: number, session = user) {
+    if (i === 1 && !session) {
       pending.current = "wallet";
       open("Log in");
       return;
@@ -210,8 +211,7 @@ function App() {
   ];
   const current = selected!;
   const cutoffReached = () =>
-    (panel === "Book" || panel === "Cancel") &&
-    Date.parse(current.startsAt) <= Date.now();
+    (panel === "Book" || panel === "Cancel") && hasStarted(current);
   async function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     if (busy || cutoffReached()) return;
@@ -232,9 +232,7 @@ function App() {
         setUser(account);
         message(panel === "Sign up" ? "Account created" : "Welcome back");
         if (pending.current === "wallet") {
-          reset();
-          navigate(1);
-          window.scrollTo(0, 0);
+          go(1, account);
         } else if (pending.current) {
           open("Book", pending.current);
           pending.current = undefined;

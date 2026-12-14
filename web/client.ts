@@ -54,12 +54,9 @@ export const local = (s: string) => {
     .toISOString()
     .slice(0, 16);
 };
+export const hasStarted = (e: Show) => Date.parse(e.startsAt) <= Date.now();
 export const closed = (e: Show) =>
-  Date.parse(e.startsAt) <= Date.now()
-    ? "Started"
-    : e.seats === 0
-      ? "Sold out"
-      : "";
+  hasStarted(e) ? "Started" : e.seats === 0 ? "Sold out" : "";
 export async function api<T>(
   path: string,
   method = "GET",
