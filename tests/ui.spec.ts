@@ -226,3 +226,75 @@ test("a customer can combine venue, date and price in discovery", async ({
     page.getByRole("button", { name: "Manage", exact: true }),
   ).toHaveCount(0);
 });
+test("discovery shortcuts show free events and hide sold-out inventory", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Free only" }).click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.locator("article")).toContainText("Cubbon Park");
+  await page.getByText("Reset", { exact: true }).click();
+  await page.getByRole("button", { name: "Available only" }).click();
+  await expect(page.locator("article")).toHaveCount(9);
+  await expect(page.getByText("Sold out")).toHaveCount(0);
+});
+test("ticket wallet survives a lost booking response and exports an event calendar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, true);
+  const keys: string[] = [];
+  await page.route("**/api/events/*/book", async (route) => {
+    keys.push(route.request().headers()["idempotency-key"]);
+    if (keys.length === 1) {
+      await route.fetch();
+      await route.abort("failed");
+    } else await route.continue();
+  });
+  await page
+    .locator("article")
+    .filter({ hasText: "Pottery on the Wheel" })
+    .getByText("Book", { exact: true })
+    .click();
+  const confirm = page.getByText("Confirm booking");
+  await confirm.click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await confirm.click();
+  await expect(page.getByText("CONFIRMED", { exact: true })).toBeVisible();
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+  await expect(page.locator("article")).toHaveCount(1);
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Add to calendar" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.ics$/);
+  const { readFile } = await import("node:fs/promises");
+  const calendar = await readFile(await file.path(), "utf8");
+  expect(calendar).toContain("SUMMARY:Pottery on the Wheel");
+  expect(calendar).toMatch(/DTSTART:\d{8}T\d{6}Z/);
+  expect(calendar).not.toContain("example.org");
+  await expect(
+    page.getByRole("button", { name: "Print ticket" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByText("Cancel booking").click();
+  await expect(page.getByText("CANCELLED", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add to calendar" })).toHaveCount(
+    0,
+  );
+});
+test("organizer sees inventory and confirmed booking value", async ({
+  page,
+}) => {
+  await login(page);
+  await page.getByText("Manage", { exact: true }).click();
+  await expect(page.getByText("Booking value", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tickets booked", { exact: true })).toBeVisible();
+  await expect(
+    page.locator("article").first().getByRole("progressbar"),
+  ).toBeVisible();
+});
