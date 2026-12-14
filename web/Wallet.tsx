@@ -70,7 +70,9 @@ export function Wallet({ orders, open }: Props) {
                 <MapPin />
                 {b.event.venue}
               </p>
-              <p className="bookedOn">Booked {date(b.bookedAt)}</p>
+              <p className="bookedOn">
+                {money(b.unitPrice)} each &middot; Booked {date(b.bookedAt)}
+              </p>
               {active && (
                 <div className="passActions">
                   <a
