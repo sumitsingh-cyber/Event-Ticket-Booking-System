@@ -79,7 +79,7 @@ function App() {
     JSON.parse(localStorage.saved || "[]"),
   );
   const dialog = useRef<HTMLDialogElement>(null);
-  const pending = useRef<Show | undefined>(undefined);
+  const pending = useRef<Show | "wallet" | undefined>(undefined);
   const active =
     category !== "All" || !!query || Object.keys(filters).length > 0;
   function reset() {
@@ -89,6 +89,7 @@ function App() {
   }
   function go(i: number) {
     if (i === 1 && !user) {
+      pending.current = "wallet";
       open("Log in");
       return;
     }
@@ -208,9 +209,12 @@ function App() {
     ]),
   ];
   const current = selected!;
+  const cutoffReached = () =>
+    (panel === "Book" || panel === "Cancel") &&
+    Date.parse(current.startsAt) <= Date.now();
   async function submit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
-    if (busy) return;
+    if (busy || cutoffReached()) return;
     const data = Object.fromEntries(new FormData(ev.currentTarget)) as Record<
       string,
       string
@@ -227,7 +231,11 @@ function App() {
         sessionStorage.token = account.token;
         setUser(account);
         message(panel === "Sign up" ? "Account created" : "Welcome back");
-        if (pending.current) {
+        if (pending.current === "wallet") {
+          reset();
+          navigate(1);
+          window.scrollTo(0, 0);
+        } else if (pending.current) {
           open("Book", pending.current);
           pending.current = undefined;
           return;
@@ -562,7 +570,12 @@ function App() {
               )}
               <EventFields panel={panel} selected={selected} />
               {error && <p role="alert">{error}</p>}
-              <button className="primary" disabled={busy}>
+              {cutoffReached() && (
+                <p role="status">
+                  This event has started. Booking and cancellation are closed.
+                </p>
+              )}
+              <button className="primary" disabled={busy || cutoffReached()}>
                 {
                   {
                     "Sign up": "Create account",
