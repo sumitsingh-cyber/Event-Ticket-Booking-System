@@ -2,21 +2,24 @@
 > playwright test
 
 
-Running 14 tests using 1 worker
+Running 17 tests using 1 worker
 
-  ok  1 tests\ui.spec.ts:27:1 › discover, filter, book a pair and cancel after refresh (2.1s)
-  ok  2 tests\ui.spec.ts:48:1 › admin creates, replenishes, edits and deletes (2.7s)
-  ok  3 tests\ui.spec.ts:79:1 › visitor discovery fits mobile, search and sold out state work (813ms)
-  ok  4 tests\ui.spec.ts:93:1 › loaded featured artwork and visitor catalog (931ms)
-  ok  5 tests\ui.spec.ts:104:1 › Gatherly sign-up guides confirmation, restores identity and signs out (3.5s)
+  ok  1 tests\ui.spec.ts:27:1 › discover, filter, book a pair and cancel after refresh (2.8s)
+  ok  2 tests\ui.spec.ts:48:1 › admin creates, replenishes, edits and deletes (2.6s)
+  ok  3 tests\ui.spec.ts:79:1 › visitor discovery fits mobile, search and sold out state work (938ms)
+  ok  4 tests\ui.spec.ts:93:1 › loaded featured artwork and visitor catalog (896ms)
+  ok  5 tests\ui.spec.ts:104:1 › Gatherly sign-up guides confirmation, restores identity and signs out (2.2s)
   ok  6 tests\ui.spec.ts:145:1 › landing page links to real inventory and fits mobile (1.0s)
-  ok  7 tests\ui.spec.ts:169:1 › My bookings resumes after guest login (1.6s)
-  ok  8 tests\ui.spec.ts:182:1 › an open checkout closes sales at the event start (2.7s)
-  ok  9 tests\ui.spec.ts:192:1 › an open cancellation dialog respects the event cutoff (2.8s)
-  ok 10 tests\ui.spec.ts:211:1 › a customer can combine venue, date and price in discovery (1.9s)
-  ok 11 tests\ui.spec.ts:229:1 › discovery shortcuts show free events and hide sold-out inventory (759ms)
-  ok 12 tests\ui.spec.ts:241:1 › ticket wallet survives a lost booking response and exports an event calendar (3.0s)
+  ok  7 tests\ui.spec.ts:169:1 › My bookings resumes after guest login (1.2s)
+  ok  8 tests\ui.spec.ts:182:1 › an open checkout closes sales at the event start (1.6s)
+  ok  9 tests\ui.spec.ts:192:1 › an open cancellation dialog respects the event cutoff (2.9s)
+  ok 10 tests\ui.spec.ts:211:1 › a customer can combine venue, date and price in discovery (2.0s)
+  ok 11 tests\ui.spec.ts:229:1 › discovery shortcuts show free events and hide sold-out inventory (767ms)
+  ok 12 tests\ui.spec.ts:241:1 › ticket wallet survives a lost booking response and exports an event calendar (3.1s)
   ok 13 tests\ui.spec.ts:290:1 › organizer sees inventory and confirmed booking value (1.7s)
-  ok 14 tests\ui.spec.ts:301:1 › print isolates the selected ticket and shows the original unit price (2.4s)
+  ok 14 tests\ui.spec.ts:301:1 › print isolates the selected ticket and shows the original unit price (2.5s)
+  ok 15 tests\ui.spec.ts:328:1 › share a public event, open directions and resume guest checkout (1.1s)
+  ok 16 tests\ui.spec.ts:357:1 › mobile agenda follows filters, saves, and prevents sold out checkout (1.4s)
+  ok 17 tests\ui.spec.ts:392:1 › unavailable shared events leave discovery usable (573ms)
 
-  14 passed (33.0s)
+  17 passed (34.5s)

@@ -43,6 +43,12 @@ Upgrading from Passline? Keep the existing database URLs and local folder. The s
 
 Open [Gatherly](http://127.0.0.1:4000). Register a customer or sign in with the admin email and password from the first seed. The avatar menu signs out. Re-running the seed preserves existing passwords and dates. It refuses to promote a registered customer. Rebuild after frontend edits and restart for API edits. Stop the app and database with Ctrl+C in their terminals.
 
+## Planning a visit
+
+Switch from the grid to the [agenda](docs/agenda.jpg) in Discover or Saved. Events are grouped by day in your browser time zone. Select the photo or title to open [event details](docs/details.jpg). Directions opens Google Maps using the venue name and Bengaluru, India. Check the destination before travelling, particularly for venues with multiple locations.
+
+Copy link creates a public URL with the event ID. If clipboard access is unavailable, select the link manually. Opening the link looks up the event in the upcoming catalog. A missing event leaves discovery open. Booking still requires sign-in and the server checks availability again.
+
 ## How to try it
 
 - Use the featured carousel or search by venue, event name, category or code. Combine category chips with dates and prices. Hearts save event IDs in this browser, shared across sign-ins on the device.
@@ -112,6 +118,9 @@ For full production service, connect an empty managed PostgreSQL database to Pro
 Preview environments without DATABASE_URL use the sample catalog. Keep production secrets scoped to Production. After connecting a database and rebuilding, check that /api/preview returns the catalog and /api/events requires authentication, then test registration, purchase and cancellation.
 
 ## My AI Usage
+
+Codex wrote failing browser tests for event sharing, mobile agenda and missing links, then added the UI using the existing catalog and checkout. Local Chrome screenshots document the layouts.
+
 
 Codex helped reproduce duplicate reservations after a lost response, write concurrency and browser tests, implement the retry key, and design the wallet, calendar export and organizer totals. The first wallet redesign omitted the unit price. A print regression test caught that omission, and the ticket now displays the price snapshot alongside the total.
 

@@ -8,20 +8,20 @@ Datasource "db": PostgreSQL database "passline_test", schema "public" at "127.0.
 
 
 No pending migrations to apply.
-✔ registration rejects malformed inputs and stores a hash without granting requested privileges (575.9381ms)
-✔ login denies bad passwords and issues a verifiable session (312.4533ms)
-✔ all event paths require identity and writes require an admin (189.3274ms)
-✔ reject bad data and duplicate event codes including edits (82.2781ms)
-✔ upcoming search intersects text, category, venue, time and price (79.5332ms)
-✔ seat additions are positive and additive and edits cannot overwrite stock (32.9567ms)
-✔ invalid quantities, past and missing events never debit inventory (60.1804ms)
-✔ only two of eight concurrent pairs fit into five seats (185.5426ms)
-✔ history is private, timestamped and retains original price after edits (42.9973ms)
-✔ even an admin cannot cancel for someone else (12.7575ms)
-✔ concurrent cancellation restores seats exactly once (43.9475ms)
-✔ sold out and past cancellation preserve the confirmed record (45.9658ms)
-✔ an outdated quote cannot silently buy at a higher price (15.7265ms)
-✔ capacity limit includes sold tickets so cancellation cannot overflow stock (26.8753ms)
+✔ registration rejects malformed inputs and stores a hash without granting requested privileges (398.4032ms)
+✔ login denies bad passwords and issues a verifiable session (298.3215ms)
+✔ all event paths require identity and writes require an admin (194.6829ms)
+✔ reject bad data and duplicate event codes including edits (69.3513ms)
+✔ upcoming search intersects text, category, venue, time and price (49.2638ms)
+✔ seat additions are positive and additive and edits cannot overwrite stock (22.0622ms)
+✔ invalid quantities, past and missing events never debit inventory (45.7281ms)
+✔ only two of eight concurrent pairs fit into five seats (159.1623ms)
+✔ history is private, timestamped and retains original price after edits (25.9689ms)
+✔ even an admin cannot cancel for someone else (8.7909ms)
+✔ concurrent cancellation restores seats exactly once (41.2682ms)
+✔ sold out and past cancellation preserve the confirmed record (27.9715ms)
+✔ an outdated quote cannot silently buy at a higher price (12.0561ms)
+✔ capacity limit includes sold tickets so cancellation cannot overflow stock (18.2501ms)
 PrismaClientUnknownRequestError:
 Invalid `tx.booking.create()` invocation in
 <checkout>\backend\bookings.ts:55:38
@@ -31,7 +31,7 @@ Invalid `tx.booking.create()` invocation in
   54 });
 → 55 const booking = await tx.booking.create(
 Error occurred during query execution:
-ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"Booking\" violates check constraint \"test_failure\"", severity: "ERROR", detail: Some("Failing row contains (6252f7f0-5dc0-464a-b446-e838e1a0b68d, 189a2ad2-1cc1-4c71-8869-dcc41f8d62ca, 7a1d0bff-f1af-47f2-b4c9-7ef27b0ac8d7, 3, 10.45, 31.35, 2026-12-14 12:00:09.321+05:30, CONFIRMED, null)."), column: None, hint: None }), transient: false })
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"Booking\" violates check constraint \"test_failure\"", severity: "ERROR", detail: Some("Failing row contains (f24dc599-a123-4e90-93ce-fcb2f3b3be47, 01ee9551-9954-4203-bb42-bac45800c6ca, 7227a23e-62b7-4d71-847f-58befdb8da14, 3, 10.45, 31.35, 2026-12-14 12:13:38.53+05:30, CONFIRMED, null)."), column: None, hint: None }), transient: false })
     at ei.handleRequestError (<checkout>\node_modules\@prisma\client\src\runtime\RequestHandler.ts:237:13)
     at ei.handleAndLogRequestError (<checkout>\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
     at ei.request (<checkout>\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
@@ -41,12 +41,12 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
     at async <anonymous> (<checkout>\backend\bookings.ts:27:18) {
   clientVersion: '6.19.3'
 }
-✔ a storage rejection rolls back the seat decrement (62.2182ms)
-✔ registration requires a name and matching confirmation (11.8371ms)
-✔ JWT identifies the profile and rejects expiration and replay after logout (212.1235ms)
-✔ the Vercel entry point serves the same catalog and protected endpoints (12.9577ms)
-✔ catalog-only preview supports searches without accepting credentials (6.7966ms)
-✔ email login binds the JWT to Gatherly and keeps responses out of caches (178.7566ms)
+✔ a storage rejection rolls back the seat decrement (20.9591ms)
+✔ registration requires a name and matching confirmation (9.1635ms)
+✔ JWT identifies the profile and rejects expiration and replay after logout (170.1004ms)
+✔ the Vercel entry point serves the same catalog and protected endpoints (12.1639ms)
+✔ catalog-only preview supports searches without accepting credentials (6.0208ms)
+✔ email login binds the JWT to Gatherly and keeps responses out of caches (157.3784ms)
 PrismaClientUnknownRequestError:
 Invalid `client.session.create()` invocation in
 <checkout>\backend\auth.ts:36:40
@@ -56,7 +56,7 @@ Invalid `client.session.create()` invocation in
   35 });
 → 36 const session = await client.session.create(
 Error occurred during query execution:
-ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"Session\" violates check constraint \"reject_new_session\"", severity: "ERROR", detail: Some("Failing row contains (7af7f994-a607-4b9f-8aa0-12020686bf39, 5d00c009-7ff5-4197-aaa1-73bebe80d5a2, 2026-12-14 14:00:10+05:30)."), column: None, hint: None }), transient: false })
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "23514", message: "new row for relation \"Session\" violates check constraint \"reject_new_session\"", severity: "ERROR", detail: Some("Failing row contains (0efdf68e-bf88-46d0-8329-e74bd104571b, 7c542565-7e88-476f-8d91-e927e2255293, 2026-12-14 14:13:39+05:30)."), column: None, hint: None }), transient: false })
     at ei.handleRequestError (<checkout>\node_modules\@prisma\client\src\runtime\RequestHandler.ts:237:13)
     at ei.handleAndLogRequestError (<checkout>\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
     at ei.request (<checkout>\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
@@ -66,15 +66,15 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
     at async <anonymous> (<checkout>\backend\auth.ts:58:19) {
   clientVersion: '6.19.3'
 }
-✔ a failed session insert cannot leave a half-registered email (527.2061ms)
-✔ concurrent retries reserve the last pair once and never revive a cancelled order (160.2961ms)
-✔ admin occupancy excludes cancellations and totals preserve historical prices (165.6647ms)
-✔ running the production seed again preserves intentional event removals (1027.255ms)
-✔ all nine assessment routes require a valid bearer token (159.7898ms)
-✔ production cannot silently publish a sample-only catalog (92.2757ms)
-✔ production rejects a missing signing secret before database access (68.0796ms)
-✔ non-production builds skip migrations without database credentials (68.3593ms)
-✔ a valid JWT key does not mask an absent production database (67.4954ms)
+✔ a failed session insert cannot leave a half-registered email (166.9902ms)
+✔ concurrent retries reserve the last pair once and never revive a cancelled order (58.3077ms)
+✔ admin occupancy excludes cancellations and totals preserve historical prices (59.2442ms)
+✔ running the production seed again preserves intentional event removals (1155.0503ms)
+✔ all nine assessment routes require a valid bearer token (163.7182ms)
+✔ production cannot silently publish a sample-only catalog (89.1096ms)
+✔ production rejects a missing signing secret before database access (73.3046ms)
+✔ non-production builds skip migrations without database credentials (97.2528ms)
+✔ a valid JWT key does not mask an absent production database (84.2564ms)
 ℹ tests 29
 ℹ suites 0
 ℹ pass 29
@@ -82,4 +82,4 @@ ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(Postgr
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 5120.9797
+ℹ duration_ms 4164.7383
