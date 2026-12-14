@@ -35,7 +35,8 @@ export type Panel =
   | "New event"
   | "Delete"
   | "Filters"
-  | "Account";
+  | "Account"
+  | "Event details";
 export const money = (v: string | number) =>
   Number(v)
     ? "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })

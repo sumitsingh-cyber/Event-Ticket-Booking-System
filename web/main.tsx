@@ -1,3 +1,4 @@
+import { EventList, EventDetails, ViewToggle } from "./Discovery";
 import { Metrics, Occupancy, type ManagedEvent } from "./Metrics";
 import { previewCatalog } from "./preview";
 const catalogOnly = import.meta.env.CATALOG_ONLY;
@@ -15,7 +16,6 @@ import {
   Compass,
   Heart,
   Search,
-  MapPin,
   SlidersHorizontal,
   LayoutGrid,
   Music2,
@@ -59,6 +59,7 @@ const pages = ["Discover", "My bookings", "Saved", "Manage"];
 const symbols = [Compass, Ticket, Heart, Settings2];
 function App() {
   const [user, setUser] = useState<Session>();
+  const [agenda, setAgenda] = useState(false);
   const [page, navigate] = useState(0);
   const [list, setList] = useState<Show[]>([]),
     [catalog, setCatalog] = useState<Show[]>([]);
@@ -124,8 +125,16 @@ function App() {
     if (!user) pending.current = e;
     open(user ? "Book" : "Log in", e);
   }
+  function clearSharedLink() {
+    const url = new URL(location.href);
+    if (url.searchParams.has("event")) {
+      url.searchParams.delete("event");
+      history.replaceState(history.state, "", url);
+    }
+  }
   function close() {
     pending.current = undefined;
+    clearSharedLink();
     setPanel(undefined);
     fail("");
   }
@@ -194,7 +203,16 @@ function App() {
               : await api<Show[]>(path);
             if (live) {
               setList(data);
-              if (!active && page === 0) setCatalog(data);
+              if (!active && page === 0) {
+                setCatalog(data);
+                const id = new URLSearchParams(location.search).get("event");
+                if (id !== null && !panel && !sessionStorage.expired) {
+                  const shared = data.find((e) => e.id === id);
+                  if (shared) open("Event details", shared);
+                  else message("This event is no longer listed.");
+                  clearSharedLink();
+                }
+              }
             }
           }
         } catch (e) {
@@ -426,12 +444,20 @@ function App() {
                 ? "Manage events"
                 : pages[page]}
           </h2>
-          {page === 0 && (
+          {(page === 0 || page === 2) && (
             <div className="flex gap-2">
-              <button className="outlineBtn" onClick={() => open("Filters")}>
-                <SlidersHorizontal />
-                Filters{Object.keys(filters).length || ""}
-              </button>
+              <ViewToggle agenda={agenda} change={setAgenda} />
+              {page === 0 && (
+                <>
+                  <button
+                    className="outlineBtn"
+                    onClick={() => open("Filters")}
+                  >
+                    <SlidersHorizontal />
+                    Filters{Object.keys(filters).length || ""}
+                  </button>
+                </>
+              )}
             </div>
           )}
           {page === 3 && (
@@ -495,65 +521,41 @@ function App() {
                 <button onClick={() => go(0)}>Explore events</button>
               </div>
             )}
-            <div
-              className={
-                page === 3
-                  ? ""
-                  : "grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-              }
-            >
-              {visible.map((e) =>
-                page === 3 ? (
-                  <article className="row" key={e.id}>
-                    <img src={"/" + e.art + ".webp"} alt="" />
-                    <div className="flex-1">
-                      <small>
-                        {e.code} · {e.category}
-                      </small>
-                      <h3>{e.name}</h3>
-                      <p>
-                        {date(e.startsAt)} · {e.venue}
-                      </p>
-                      <p>
-                        {e.seats} seats · {money(e.price)}
-                      </p>
-                    </div>
-                    <Occupancy event={e as ManagedEvent} />
-                    <div className="flex">
-                      {(["Add seats", "Edit", "Delete"] as const).map((p) => (
-                        <button key={p} onClick={() => open(p, e)}>
-                          {p}
-                        </button>
-                      ))}
-                    </div>
-                  </article>
-                ) : (
-                  <article className="card" key={e.id}>
-                    <div className="cover">
-                      <img alt="" src={"/" + e.art + ".webp"} />
-                      <span>{e.category}</span>
-                      {favorite(e)}
-                    </div>
-                    <small>{date(e.startsAt)}</small>
+            {page === 3 ? (
+              managed.map((e) => (
+                <article className="row" key={e.id}>
+                  <img src={"/" + e.art + ".webp"} alt="" />
+                  <div className="flex-1">
+                    <small>
+                      {e.code} · {e.category}
+                    </small>
                     <h3>{e.name}</h3>
                     <p>
-                      <MapPin />
-                      {e.venue}
+                      {date(e.startsAt)} · {e.venue}
                     </p>
-                    <div className="flex items-center justify-between mt-3">
-                      <b>{money(e.price)}</b>
-                      <button
-                        className="book"
-                        disabled={catalogOnly || !!closed(e)}
-                        onClick={() => book(e)}
-                      >
-                        {closed(e) || (catalogOnly ? "Preview" : "Book")}
+                    <p>
+                      {e.seats} seats · {money(e.price)}
+                    </p>
+                  </div>
+                  <Occupancy event={e} />
+                  <div className="flex">
+                    {(["Add seats", "Edit", "Delete"] as const).map((p) => (
+                      <button key={p} onClick={() => open(p, e)}>
+                        {p}
                       </button>
-                    </div>
-                  </article>
-                ),
-              )}
-            </div>
+                    ))}
+                  </div>
+                </article>
+              ))
+            ) : (
+              <EventList
+                events={visible}
+                agenda={agenda}
+                favorite={favorite}
+                book={book}
+                details={(e) => open("Event details", e)}
+              />
+            )}
           </>
         )}
       </main>
@@ -563,7 +565,14 @@ function App() {
         </div>
       )}
       <dialog ref={dialog} onCancel={close} aria-label={panel}>
-        {panel === "Log in" || panel === "Sign up" ? (
+        {panel === "Event details" ? (
+          <EventDetails
+            event={current}
+            close={close}
+            book={book}
+            favorite={favorite}
+          />
+        ) : panel === "Log in" || panel === "Sign up" ? (
           <AuthForm
             key={panel}
             register={panel === "Sign up"}

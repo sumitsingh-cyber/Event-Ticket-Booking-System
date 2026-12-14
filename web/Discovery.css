@@ -1,0 +1,214 @@
+.viewToggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #f4f3f8;
+  padding: 3px;
+  border-radius: 25px;
+}
+.viewToggle button {
+  padding: 8px;
+  color: #716c80;
+}
+.viewToggle button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #22124921;
+  color: var(--purple);
+}
+.cover .artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: inherit;
+}
+.artwork:focus-visible {
+  outline-offset: -4px;
+  outline: 3px solid white;
+}
+.eventName {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  white-space: normal;
+  padding: 0;
+  max-width: 100%;
+  gap: 5px;
+}
+.eventName svg {
+  color: #928c9e;
+  width: 16px;
+}
+.eventName:hover {
+  background: transparent;
+}
+.eventName:hover svg {
+  color: inherit;
+}
+.cost,
+.slot p,
+.dayLabel,
+.sheetFoot,
+.fact,
+.fact a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cost {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.agenda {
+  max-width: 1000px;
+}
+.dayLabel {
+  background: #f6f4fe;
+  color: #5a3bb3;
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-size: 15px;
+  letter-spacing: -0.25px;
+  margin: 15px 0 0;
+}
+.slot {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.slot .cover {
+  margin: 0;
+  aspect-ratio: 1.5;
+}
+.slot .heart {
+  right: 7px;
+  top: 7px;
+  padding: 6px;
+}
+.slot .cost {
+  gap: 24px;
+  margin: 0;
+}
+.slot p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+dialog:has(.eventSheet) {
+  width: min(94%, 490px);
+}
+.detailArt {
+  position: relative;
+}
+.detailArt img {
+  width: 100%;
+  height: clamp(135px, 24vh, 215px);
+  object-fit: cover;
+}
+.dismiss {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  padding: 9px;
+  background: white;
+}
+.sheetBody {
+  padding: 22px 26px;
+  overflow-wrap: anywhere;
+}
+.sheetBody h2 {
+  margin: 6px 0 20px;
+  font-size: 27px;
+}
+.fact {
+  gap: 13px;
+  margin: 15px 0;
+  font-size: 14px;
+}
+.fact > svg {
+  width: 39px;
+  height: 39px;
+  padding: 9px;
+  background: #f5f2ff;
+  color: var(--purple);
+  border-radius: 12px;
+}
+.fact p,
+.fact a,
+.sheetFoot p {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.fact a {
+  color: #613bd6;
+  font-weight: 600;
+  width: fit-content;
+  gap: 4px;
+}
+.fact a svg {
+  width: 13px;
+}
+.sheetFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 21px;
+  flex-wrap: wrap;
+}
+.sheetFoot > div {
+  margin-right: auto;
+}
+.sheetFoot b {
+  font-size: 20px;
+}
+.sheetFoot .book {
+  background: var(--purple);
+  color: white;
+  padding: 11px 25px;
+}
+.share {
+  border: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  #discover {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #discover .viewToggle button {
+    padding: 6px;
+  }
+  .slot {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+  .slot .cover {
+    aspect-ratio: 1;
+    border-radius: 13px;
+  }
+  .slot .cost {
+    grid-column: 2;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .slot h3 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .slot p {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .slot .heart {
+    top: 5px;
+    right: 5px;
+  }
+  .sheetBody {
+    padding: 18px;
+  }
+  .sheetFoot button,
+  .sheetFoot .book {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
