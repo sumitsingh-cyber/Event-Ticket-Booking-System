@@ -325,3 +325,72 @@ test("print isolates the selected ticket and shows the original unit price", asy
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   await expect(page.locator(".pass").first()).toBeVisible();
 });
+test("share a public event, open directions and resume guest checkout", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Details for Pottery on the Wheel" })
+    .click({ timeout: 4000 });
+  const details = page.getByRole("dialog", { name: "Event details" });
+  await expect(
+    details.getByRole("heading", { name: "Pottery on the Wheel" }),
+  ).toBeVisible();
+  const map = await details
+    .getByRole("link", { name: "Directions" })
+    .getAttribute("href");
+  expect(new URL(map!).searchParams.get("destination")).toContain(
+    "Clay Station",
+  );
+  await details.getByRole("button", { name: "Copy link" }).click();
+  await expect(details.getByText("Link copied")).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).search).toMatch(/^\?event=[a-f0-9-]+$/);
+  await page.goto(link);
+  await expect(details).toContainText("Clay Station");
+  await page.screenshot({ path: "docs/details.jpg" });
+  await details.getByRole("button", { name: "Book", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Log in" })).toBeVisible();
+});
+test("mobile agenda follows filters, saves, and prevents sold out checkout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Agenda view" })
+    .click({ timeout: 4000 });
+  await expect(page.locator(".agenda article")).toHaveCount(10);
+  const dates = await page
+    .locator(".agenda time")
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("datetime")));
+  expect(dates).toHaveLength(10);
+  expect(dates).toEqual([...dates].sort());
+  await page
+    .getByRole("button", { name: "Save Jazz by Candlelight", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await expect(page.locator(".agenda article")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "Details for Jazz by Candlelight" })
+    .click();
+  await expect(page.getByRole("dialog").getByText("Sold out")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Discover", exact: true }).click();
+  await page.getByText("Available only").click();
+  await expect(page.locator(".agenda article")).toHaveCount(9);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.locator("#discover").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "docs/agenda.jpg" });
+  await page.getByRole("button", { name: "Grid view" }).click();
+  await expect(page.locator("article.card")).toHaveCount(9);
+});
+test("unavailable shared events leave discovery usable", async ({ page }) => {
+  await page.goto("/?event=missing");
+  await expect(page.getByText("This event is no longer listed.")).toBeVisible();
+  await expect(page.locator("article")).toHaveCount(10);
+});
