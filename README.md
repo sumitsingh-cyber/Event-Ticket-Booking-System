@@ -43,6 +43,10 @@ Upgrading from Passline? Keep the existing database URLs and local folder. The s
 
 Open [Gatherly](http://127.0.0.1:4000). Register a customer or sign in with the admin email and password from the first seed. The avatar menu signs out. Re-running the seed preserves existing passwords and dates. It refuses to promote a registered customer. Rebuild after frontend edits and restart for API edits. Stop the app and database with Ctrl+C in their terminals.
 
+## Landing page shortcuts
+
+The [desktop footer](docs/footer.jpg) and [mobile footer](docs/footer-mobile.jpg) offer shortcuts to free events, available seats, saved events and the ticket wallet. Visitors can open answers about ticket access, cancellation and sharing. The footer appears on the unfiltered guest landing page.
+
 ## Planning a visit
 
 Switch from the grid to the [agenda](docs/agenda.jpg) in Discover or Saved. Events are grouped by day in your browser time zone. Select the photo or title to open [event details](docs/details.jpg). Directions opens Google Maps using the venue name and Bengaluru, India. Check the destination before travelling, particularly for venues with multiple locations.
@@ -118,6 +122,9 @@ For full production service, connect an empty managed PostgreSQL database to Pro
 Preview environments without DATABASE_URL use the sample catalog. Keep production secrets scoped to Production. After connecting a database and rebuilding, check that /api/preview returns the catalog and /api/events requires authentication, then test registration, purchase and cancellation.
 
 ## My AI Usage
+
+Codex designed the original Bengaluru skyline in SVG and wrote tests for the footer links, booking help and fixed mobile navigation. The footer reuses the existing filters, account dialogs and ticket wallet.
+
 
 Codex wrote failing browser tests for event sharing, mobile agenda and missing links, then added the UI using the existing catalog and checkout. Local Chrome screenshots document the layouts.
 

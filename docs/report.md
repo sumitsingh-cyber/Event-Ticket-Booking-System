@@ -7,13 +7,15 @@ The Gatherly update with the landing page and Vercel entry point was tested on W
 | Prisma generation and account migration | Passed |
 | TypeScript and Vite production build | Passed. Vite ignored two Lucide "use client" directives |
 | Node test runner and Supertest | 29 passed, 0 failed, 0 skipped |
-| Playwright with Chrome | 17 passed |
+| Playwright with Chrome | 19 passed |
 | npm audit | 0 reported in the previous audit on 13 December |
 | Gatherly local homepage and public catalog | HTTP 200 and 10 seeded events |
 
-The API suite took 4164.7383 ms and the Chrome suite took 34.5 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
+The API suite took 5274.5701 ms and the Chrome suite took 39.2 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
 
 Four deployment tests check missing production settings and isolation of preview builds. The production migration and seed script also ran against the local test database in the earlier two-migration run.
+
+The footer tests exercise discovery filters, account dialogs, saved events, cancellation help, the repository URL and navigation clearance at 375 pixels.
 
 Chrome also checks event links, the directions URL, mobile agenda sorting, saved events, sold-out controls and missing links. The test inspects the map URL without requesting a route.
 
