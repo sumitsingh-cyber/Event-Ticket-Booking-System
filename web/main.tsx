@@ -1,3 +1,4 @@
+import { Footer } from "./Footer";
 import { EventList, EventDetails, ViewToggle } from "./Discovery";
 import { Metrics, Occupancy, type ManagedEvent } from "./Metrics";
 import { previewCatalog } from "./preview";
@@ -437,7 +438,7 @@ function App() {
           />
         )}
         <div id="discover" className="title">
-          <h2>
+          <h2 tabIndex={-1}>
             {page === 0
               ? "Discover events"
               : page === 3
@@ -559,6 +560,22 @@ function App() {
           </>
         )}
       </main>
+      {page === 0 && !user && !active && (
+        <Footer
+          saved={() => go(2)}
+          wallet={() => go(1)}
+          join={() => open("Sign up")}
+          browse={(mode) => {
+            setOnlyFree(mode === "free");
+            setOnlyAvailable(mode === "available");
+            requestAnimationFrame(() => {
+              const section = document.getElementById("discover");
+              section?.querySelector("h2")?.focus({ preventScroll: true });
+              section?.scrollIntoView();
+            });
+          }}
+        />
+      )}
       {notice && (
         <div className="toast" role="status">
           {notice}
