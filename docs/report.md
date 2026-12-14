@@ -1,17 +1,17 @@
-# Verification report · 13 December 2026
+# Verification report · 14 December 2026
 
-The Gatherly update with the landing page and Vercel entry point was tested on Windows using Node 22.11.0, Prisma 6.19.3 and PostgreSQL 18.7. The API and browser runs used passline_test. The app used passline. The following results apply to that local environment.
+The Gatherly update with the landing page and Vercel entry point was tested on Windows using Node 24.22.3, Prisma 6.19.3 and PostgreSQL 18.7. The API and browser runs used passline_test. The app used passline. The following results apply to that local environment.
 
 | Check | Result |
 |---|---|
 | Prisma generation and account migration | Passed |
 | TypeScript and Vite production build | Passed. Vite ignored two Lucide "use client" directives |
-| Node test runner and Supertest | 26 passed, 0 failed, 0 skipped |
-| Playwright with Chrome | 6 passed |
-| npm audit | 0 reported vulnerabilities |
+| Node test runner and Supertest | 27 passed, 0 failed, 0 skipped |
+| Playwright with Chrome | 10 passed |
+| npm audit | 0 reported in the previous audit on 13 December |
 | Gatherly local homepage and public catalog | HTTP 200 and 10 seeded events |
 
-The API suite took 5141.1825 ms and the Chrome suite took 17.2 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
+The API suite took 3860.1362 ms and the Chrome suite took 25.9 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
 
 Four deployment tests check missing production settings and isolation of preview builds. The production migration and seed script also ran against the local test database with both migrations already applied.
 
@@ -20,6 +20,18 @@ The account tests cover name validation, password confirmation, password visibil
 The checkout race submitted eight concurrent requests for two tickets against five seats. Two succeeded and six conflicted. The double-cancel test required exactly one success and one conflict. These are local concurrency checks, not a load benchmark.
 
 Coverage percentage was not measured. This local run excludes Docker, hosted CI, GHCR and the live site. No payment processor or email service is included.
+
+## Assessment checks
+
+| Requirement | Evidence |
+|---|---|
+| JWT protection | The [API suite](../tests/api.test.ts) expects 401 for both missing and malformed JWTs on all nine named endpoints. The public /api/preview route is separate. |
+| Event management | Admins create, edit and delete events and replenish seats. Customer writes return 403. Duplicate codes are rejected on both create and update. Events with booking records retain their history and return 409 on deletion. |
+| Upcoming events and search | Past dates are excluded. Name, venue, category, time and price filters are checked separately and together. |
+| Reservation and cancellation | Tests check ticket limits, price snapshots, concurrent requests, transaction rollback, private history, ownership, event start time and single seat restoration. |
+| React and Tailwind SPA | [Chrome tests](../tests/ui.spec.ts) exercise registration, login, mobile discovery, filtering, quantity selection, wallet, cancellation and all four admin operations. |
+| Time-sensitive dialogs | The browser clock advances while checkout and cancellation are open. Both confirmations become disabled. The server checks the cutoff independently after locking the event. |
+| Co-authorship | The original 38 commits all had the OpenAI Codex trailer following two empty lines. The follow-up commits use the same convention. |
 
 ## Hosted checks
 
