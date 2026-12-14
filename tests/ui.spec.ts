@@ -165,3 +165,64 @@ test("landing page links to real inventory and fits mobile", async ({
   await page.getByRole("button", { name: /View Sunset Frequency/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Welcome back");
 });
+
+test("My bookings resumes after guest login", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "My bookings" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Email").fill("operator@example.org");
+  await dialog
+    .getByLabel("Password", { exact: true })
+    .fill("browser-admin-only");
+  await dialog.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "My bookings" }),
+  ).toBeVisible();
+});
+test("an open checkout closes sales at the event start", async ({ page }) => {
+  await login(page, true);
+  const row = page.locator("article").filter({ hasText: "Indie After Hours" });
+  await row.getByRole("button", { name: "Book", exact: true }).click();
+  const submit = page.getByRole("button", { name: "Confirm booking" });
+  await expect(submit).toBeEnabled();
+  await page.clock.setFixedTime(new Date(Date.now() + 30 * 86400000));
+  await expect(row.getByRole("button", { name: "Started" })).toBeDisabled();
+  await expect(submit).toBeDisabled();
+});
+test("an open cancellation dialog respects the event cutoff", async ({
+  page,
+}) => {
+  await login(page, true);
+  await page
+    .locator("article")
+    .filter({ hasText: "Cubbon Park Run Club" })
+    .getByText("Book", { exact: true })
+    .click();
+  await page.getByText("Confirm booking").click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  const submit = page.getByRole("button", {
+    name: "Cancel booking",
+    exact: true,
+  });
+  await expect(submit).toBeEnabled();
+  await page.clock.setFixedTime(new Date(Date.now() + 30 * 86400000));
+  await expect(submit).toBeDisabled();
+});
+test("a customer can combine venue, date and price in discovery", async ({
+  page,
+}) => {
+  await login(page, true);
+  await page.getByPlaceholder("Search events, venues…").fill("Clay Station");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const modal = page.getByRole("dialog");
+  await modal.getByLabel("From", { exact: true }).fill("2020-01-01");
+  await modal.getByLabel("To", { exact: true }).fill("2099-01-01");
+  await modal.getByLabel("Min price").fill("1200");
+  await modal.getByLabel("Max price").fill("1200");
+  await modal.getByText("Apply filters").click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.locator("article")).toContainText("Pottery on the Wheel");
+  await expect(
+    page.getByRole("button", { name: "Manage", exact: true }),
+  ).toHaveCount(0);
+});

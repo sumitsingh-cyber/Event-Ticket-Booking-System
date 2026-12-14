@@ -395,3 +395,19 @@ test("running the production seed again preserves intentional event removals", a
   seed();
   assert.equal(await db.event.count(), 9);
 });
+test("all nine assessment routes require a valid bearer token", async () => {
+  for (const makeRequest of [
+    () => http.post("/api/events"),
+    () => http.get("/api/events"),
+    () => http.get("/api/events/search"),
+    () => http.put("/api/events/example"),
+    () => http.delete("/api/events/example"),
+    () => http.post("/api/events/example/book"),
+    () => http.post("/api/events/example/add-seats"),
+    () => http.get("/api/bookings/me"),
+    () => http.post("/api/bookings/example/cancel"),
+  ]) {
+    await makeRequest().expect(401);
+    await makeRequest().set("Authorization", "Bearer invalid").expect(401);
+  }
+});
