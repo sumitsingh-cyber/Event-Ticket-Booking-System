@@ -8,6 +8,14 @@ Discover Bengaluru events, reserve tickets and manage a general-admission invent
 
 [Create an account](docs/signup.jpg) · [Mobile discovery](docs/mobile.jpg) · [Customer wallet](docs/wallet.jpg) · [Admin dashboard](docs/admin.jpg) · [Test report](docs/report.md) · [Reference research and plan](docs/plan.md)
 
+## Two-minute reviewer walkthrough
+
+1. Select **Free only** and **Available only**. Choose Book and register when prompted. The app returns to the selected event.
+2. Reserve a ticket and open **My bookings**. Download the calendar entry, preview a single ticket in the print dialog, then cancel. The downloaded file is a snapshot with the event start time. Later changes and cancellations do not sync.
+3. On a local admin account, open **Manage** to compare booked tickets and remaining seats. Booking value sums confirmed reservations at their original prices across all events, including past events. It excludes cancellations and does not track payment.
+
+For a reliability demo, run `npm run e2e -- --grep "lost booking response"` after local setup. Chrome lets the server commit, drops the response, and retries in the same checkout. The test checks that only one booking exists.
+
 ## Local setup
 
 Use Node 22, npm 10 and a non-root account. The Windows development environment used Node 22.11.0. From the repository root run the following in PowerShell. On macOS or Linux replace Copy-Item with cp.
@@ -61,7 +69,7 @@ All paths below are relative to /api. Send JSON. Supply `Authorization: Bearer <
 | GET /me | Signed in | Current identity |
 | GET /preview | Public | Read-only upcoming catalog for discovery |
 | GET /events, /events/search | Signed in | Upcoming, earliest first. Optional q, name, venue, category, from, to, minPrice, maxPrice |
-| GET /events/manage | Admin | All events including past |
+| GET /events/manage | Admin | All events including past, with confirmed ticket count (booked) and reservation value (value) |
 | POST /events | Admin | Create using the example below |
 | PUT /events/:id | Admin | One or more editable fields, excluding seats |
 | DELETE /events/:id | Admin | 204 on success |
@@ -75,6 +83,10 @@ All paths below are relative to /api. Send JSON. Supply `Authorization: Bearer <
 ~~~
 
 Use ISO timestamps with offsets. The UI displays browser-local time. Date and price bounds are inclusive. Prices are INR with up to two decimal places and serialize as decimal strings. Codes normalize to uppercase and allow letters, numbers, hyphens and underscores up to 32 characters. Artwork indices run from 0 to 9. The server returns an error string with 400 for invalid input, 401 for authentication, 403 for access, 404 for missing records and 409 for conflicts.
+
+### Checkout retries
+
+Send an optional UUID in `Idempotency-Key` on the booking request. The third migration adds a nullable key unique per customer and event. Under the inventory lock, a matching retry before the event starts returns the existing booking (200), including its current cancellation status. A changed quantity or incompatible price returns 409. New bookings return 201. Closing and reopening checkout creates a new key. If you lose the page after submitting, check My bookings before placing another order. Requests without a key are independent.
 
 ## Testing and release
 
@@ -100,6 +112,9 @@ For full production service, connect an empty managed PostgreSQL database to Pro
 Preview environments without DATABASE_URL use the sample catalog. Keep production secrets scoped to Production. After connecting a database and rebuilding, check that /api/preview returns the catalog and /api/events requires authentication, then test registration, purchase and cancellation.
 
 ## My AI Usage
+
+Codex helped reproduce duplicate reservations after a lost response, write concurrency and browser tests, implement the retry key, and design the wallet, calendar export and organizer totals. The first wallet redesign omitted the unit price. A print regression test caught that omission, and the ticket now displays the price snapshot alongside the total.
+
 
 This submission was developed with substantial OpenAI Codex assistance. The requester supplied the requirements, preferred stack, references and TDD constraints. Codex researched public documentation, designed the schema, wrote the tests and implementation, ran commands, inspected browser screenshots and prepared these docs. OpenAI image generation produced the concert and event art. No reference repository source was imported. Every commit carries a Codex co-author trailer. Git used a project-local contributor identity because no personal Git author was configured.
 

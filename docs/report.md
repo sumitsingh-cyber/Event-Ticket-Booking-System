@@ -6,14 +6,16 @@ The Gatherly update with the landing page and Vercel entry point was tested on W
 |---|---|
 | Prisma generation and account migration | Passed |
 | TypeScript and Vite production build | Passed. Vite ignored two Lucide "use client" directives |
-| Node test runner and Supertest | 27 passed, 0 failed, 0 skipped |
-| Playwright with Chrome | 10 passed |
+| Node test runner and Supertest | 29 passed, 0 failed, 0 skipped |
+| Playwright with Chrome | 14 passed |
 | npm audit | 0 reported in the previous audit on 13 December |
 | Gatherly local homepage and public catalog | HTTP 200 and 10 seeded events |
 
-The API suite took 3860.1362 ms and the Chrome suite took 25.9 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
+The API suite took 5215.1672 ms and the Chrome suite took 33.0 s in the update run. See [API output](api-results.txt) and [browser output](ui-results.txt). The intentional database errors test rollback of seat decrements and registrations after failed inserts.
 
-Four deployment tests check missing production settings and isolation of preview builds. The production migration and seed script also ran against the local test database with both migrations already applied.
+Four deployment tests check missing production settings and isolation of preview builds. The production migration and seed script also ran against the local test database in the earlier two-migration run.
+
+The updated suite covers simultaneous retries for the final seats, cancellation followed by replay, and admin totals after price changes. Chrome drops a committed response and retries, checks the downloaded calendar and emulates print media with two bookings. The print test stubs the system print dialog. No physical printer was used.
 
 The account tests cover name validation, password confirmation, password visibility, sign-up, login, refresh, expired tokens, logout and isolation between sessions.
 
